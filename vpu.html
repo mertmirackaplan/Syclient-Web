@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>VPU 2 HYPERION — Syclient Labs</title>
+<meta name="description" content="VPU 2 HYPERION trains 1.1B–3.0B models on a single 8 GB GPU under 5.5 GB VRAM at 30× lower cost than cloud L4." />
+<link rel="icon" href="assets/favicon.ico" sizes="any" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: { paper: '#FFFFFF', mist: '#F7F8FA', ink: '#141413', ink2: '#0E0E0E', slate2: '#555550', rule: '#E6E6E2', cobalt: '#1E3A8A' },
+        fontFamily: { display: ['"Next Sphere"', '"Space Grotesk"', 'sans-serif'], serif: ['"Times New Roman"', 'Times', 'Georgia', 'serif'], mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'] },
+        maxWidth: { column: '760px' },
+      },
+    },
+  };
+</script>
+<style>
+  @font-face { font-family: 'Next Sphere'; src: local('Next Sphere'), url('assets/fonts/NextSphere-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Next Sphere'; src: local('Next Sphere Medium'), url('assets/fonts/NextSphere-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+  :root { --font-title: 'Next Sphere', 'Space Grotesk', sans-serif; --font-body: 'Times New Roman', Times, Georgia, serif; --font-code: 'JetBrains Mono', ui-monospace, monospace; --paper: #FFFFFF; --mist: #F7F8FA; --ink: #141413; --ink2: #0E0E0E; --slate: #555550; --rule: #E6E6E2; --cobalt: #1E3A8A; }
+  html, body { background: var(--paper); color: var(--ink); font-family: var(--font-body) !important; font-size: 17.5px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, .font-display, .brand-word { font-family: var(--font-title) !important; letter-spacing: -0.015em; color: var(--ink2); }
+  .brand-word { font-weight: 600; } .brand-labs { font-weight: 400; color: var(--slate); }
+  .mono, code, .eyebrow, .navlink, .cta-link { font-family: var(--font-code) !important; }
+  .tnr-italic { font-style: italic; }
+  .hairline { border-color: var(--rule) !important; }
+  hr.hairline { border: 0; height: 1px; background: var(--rule); }
+  .eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--slate); }
+  .inline-code { font-family: var(--font-code) !important; font-size: .8em; background: var(--mist); border: 1px solid var(--rule); padding: .04em .34em; border-radius: 2px; color: var(--ink2); }
+  .navlink { color: var(--slate); transition: color .2s; } .navlink:hover, .navlink.active { color: var(--cobalt); }
+  .nav-tag { font-size: 9.5px; padding: 1px 5px; margin-left: 3px; border: 1px solid var(--rule); color: var(--cobalt); border-radius: 2px; }
+  .cta-link { color: var(--cobalt); border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+  .tele th { font-weight: 400; color: var(--slate); padding: .6rem 0; }
+  .tele td { padding: .85rem 0; font-variant-numeric: tabular-nums; }
+  .bar-track { height: 6px; background: var(--mist); position: relative; }
+  .bar-track::after { content: ''; position: absolute; left: 67.14%; top: -4px; bottom: -4px; width: 1px; background: var(--ink2); opacity: .55; }
+  .bar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--cobalt); }
+  .enterprise { border: 1px solid var(--rule); border-left: 2.5px solid var(--cobalt); background: var(--mist); padding: 1.35rem 1.5rem; }
+</style>
+</head>
+<body class="min-h-screen bg-paper text-ink">
+
+<header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b hairline">
+  <nav class="max-w-[1080px] mx-auto px-5 sm:px-6 h-14 flex items-center justify-between gap-4">
+    <a href="index.html" class="flex items-center gap-[9px]">
+      <img src="assets/logo.png" alt="" width="28" height="13" class="h-[13px] w-auto" />
+      <span class="brand-word text-[16px] text-ink2">Syclient <span class="brand-labs">Labs</span></span>
+    </a>
+    <ul class="flex items-center gap-4 sm:gap-6 font-mono text-[11.5px] sm:text-[12px]">
+      <li><a class="navlink active" href="vpu.html">VPU 2</a></li>
+      <li><a class="navlink" href="sara.html">Sara / MAG</a></li>
+      <li><a class="navlink" href="spu.html">SPU-1 <span class="nav-tag hidden sm:inline">Silicon</span></a></li>
+      <li class="hidden sm:block"><a class="navlink" href="logs.html">Logs</a></li>
+      <li><a class="navlink" href="index.html#contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="max-w-column mx-auto px-5 sm:px-6">
+  <section class="pt-12 sm:pt-16 pb-14">
+    <div class="flex items-center justify-between mono text-[10px] uppercase tracking-[.16em] text-slate2">
+      <span>Layer 01 · Execution Engine</span>
+      <span>VPU 2 HYPERION</span>
+    </div>
+    <hr class="hairline mt-3 mb-10" />
+    <h1 class="font-display font-medium text-[36px] sm:text-[48px] leading-[1.06]">VPU 2 · HYPERION</h1>
+    <p class="mt-4 text-[19px] leading-[1.68] text-slate2 max-w-[620px]">
+      Trains and runs multi-billion-parameter models inside a single 8 GB RTX 3060 under the 5.5 GB Windows WDDM ceiling.
+    </p>
+  </section>
+
+  <!-- Core Mechanisms (3 short items) -->
+  <section class="pb-14">
+    <div class="grid sm:grid-cols-3 gap-6 border-t border-b hairline py-7">
+      <div>
+        <p class="eyebrow text-cobalt mb-1.5">01 · Weights</p>
+        <p class="font-display font-medium text-[18px]">ECO-INT4 + 2:4 Sparse</p>
+        <p class="mt-1 text-[15.5px] text-slate2">Cuts parameter memory footprint and skips zero multiplications.</p>
+      </div>
+      <div>
+        <p class="eyebrow text-cobalt mb-1.5">02 · Optimizer</p>
+        <p class="font-display font-medium text-[18px]">4-Bit MuonQ</p>
+        <p class="mt-1 text-[15.5px] text-slate2">Compresses optimizer states without sacrificing convergence.</p>
+      </div>
+      <div>
+        <p class="eyebrow text-cobalt mb-1.5">03 · Streaming</p>
+        <p class="font-display font-medium text-[18px]">Engram Host DMA</p>
+        <p class="mt-1 text-[15.5px] text-slate2">Schedules weight transfers across PCIe with zero VRAM spikes.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benchmarks -->
+  <section class="pb-16">
+    <p class="eyebrow mb-3">01 · RTX 3060 (8 GB) Training Runs</p>
+    <div class="overflow-x-auto border-t hairline mb-12">
+      <table class="tele w-full mono text-[11.5px] min-w-[500px]">
+        <thead>
+          <tr class="text-left border-b hairline">
+            <th>model</th>
+            <th class="text-right">params</th>
+            <th class="text-right">train tok/s</th>
+            <th class="text-right">peak VRAM</th>
+            <th class="pl-6 w-[30%]">of 8 GB <span class="text-[9.5px]">▏5.5 GB limit</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b hairline">
+            <td class="text-ink2">VPU2-1.1B</td>
+            <td class="text-right text-slate2">1.08B</td>
+            <td class="text-right text-cobalt">8,154.5</td>
+            <td class="text-right">4,966 MB</td>
+            <td class="pl-6"><div class="bar-track"><span class="bar" style="width:60.62%"></span></div></td>
+          </tr>
+          <tr class="border-b hairline">
+            <td class="text-ink2">VPU2-3.0B</td>
+            <td class="text-right text-slate2">3.01B</td>
+            <td class="text-right text-cobalt">7,076.2</td>
+            <td class="text-right">5,400 MB</td>
+            <td class="pl-6"><div class="bar-track"><span class="bar" style="width:65.92%"></span></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="eyebrow mb-3">02 · 1B Head-to-Head vs. Cloud NVIDIA L4 (24 GB)</p>
+    <div class="overflow-x-auto border-t hairline">
+      <table class="tele w-full mono text-[11.5px] min-w-[500px]">
+        <thead>
+          <tr class="text-left border-b hairline">
+            <th>metric</th>
+            <th class="text-right">NVIDIA L4 · 24 GB</th>
+            <th class="text-right">RTX 3060 8 GB + VPU 2</th>
+            <th class="text-right">advantage</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b hairline">
+            <td class="text-slate2">throughput</td>
+            <td class="text-right">8,148.6 tok/s</td>
+            <td class="text-right text-cobalt">19,762.3 tok/s</td>
+            <td class="text-right font-semibold">2.4× faster</td>
+          </tr>
+          <tr class="border-b hairline">
+            <td class="text-slate2">peak VRAM</td>
+            <td class="text-right">9,562 MB</td>
+            <td class="text-right text-cobalt">2,984 MB</td>
+            <td class="text-right font-semibold">3.2× less</td>
+          </tr>
+          <tr class="border-b hairline">
+            <td class="text-slate2">energy</td>
+            <td class="text-right text-slate2">—</td>
+            <td class="text-right text-cobalt">5.77 J / 1K tok</td>
+            <td class="text-right text-slate2">—</td>
+          </tr>
+          <tr class="border-b hairline">
+            <td class="text-slate2">cost / 1B tokens</td>
+            <td class="text-right">$27.27</td>
+            <td class="text-right text-cobalt">$0.91</td>
+            <td class="text-right font-semibold text-cobalt">30× lower</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Enterprise -->
+  <aside class="enterprise mb-20">
+    <p class="eyebrow text-cobalt mb-2">On-Premises Fine-Tuning</p>
+    <p class="text-[17.5px]">Bring open-weight models up to the <strong class="font-bold">7B+ class</strong> onto local 8 GB cards without cloud GPUs or data leaving your servers.</p>
+    <a href="index.html#contact" class="cta-link mono text-[12px] mt-4 inline-block">Request VPU 2 evaluation →</a>
+  </aside>
+</main>
+
+<footer class="border-t hairline">
+  <div class="max-w-column mx-auto px-5 sm:px-6 py-8 flex items-center justify-between mono text-[11px] text-slate2">
+    <a href="index.html" class="navlink">← Overview</a>
+    <a href="sara.html" class="navlink text-cobalt">Next: MAG / Sara →</a>
+  </div>
+</footer>
+</body>
+</html>

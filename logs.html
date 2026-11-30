@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Research Logs — Syclient Labs</title>
+<meta name="description" content="Technical logs on VPU 2 HYPERION, Sara Connectome O(1) state, and SPU-1 custom AI silicon." />
+<link rel="icon" href="assets/favicon.ico" sizes="any" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: { paper: '#FFFFFF', mist: '#F7F8FA', ink: '#141413', ink2: '#0E0E0E', slate2: '#555550', rule: '#E6E6E2', cobalt: '#1E3A8A' },
+        fontFamily: { display: ['"Next Sphere"', '"Space Grotesk"', 'sans-serif'], serif: ['"Times New Roman"', 'Times', 'Georgia', 'serif'], mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'] },
+        maxWidth: { column: '760px' },
+      },
+    },
+  };
+</script>
+<style>
+  @font-face { font-family: 'Next Sphere'; src: local('Next Sphere'), url('assets/fonts/NextSphere-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Next Sphere'; src: local('Next Sphere Medium'), url('assets/fonts/NextSphere-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+  :root { --font-title: 'Next Sphere', 'Space Grotesk', sans-serif; --font-body: 'Times New Roman', Times, Georgia, serif; --font-code: 'JetBrains Mono', ui-monospace, monospace; --paper: #FFFFFF; --mist: #F7F8FA; --ink: #141413; --ink2: #0E0E0E; --slate: #555550; --rule: #E6E6E2; --cobalt: #1E3A8A; }
+  html, body { background: var(--paper); color: var(--ink); font-family: var(--font-body) !important; font-size: 17.5px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, .font-display, .brand-word, .log-title { font-family: var(--font-title) !important; letter-spacing: -0.015em; color: var(--ink2); }
+  .brand-word { font-weight: 600; } .brand-labs { font-weight: 400; color: var(--slate); }
+  .mono, code, .eyebrow, .navlink { font-family: var(--font-code) !important; }
+  .tnr-italic { font-style: italic; }
+  .hairline { border-color: var(--rule) !important; }
+  hr.hairline { border: 0; height: 1px; background: var(--rule); }
+  .eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--slate); }
+  .inline-code { font-family: var(--font-code) !important; font-size: .8em; background: var(--mist); border: 1px solid var(--rule); padding: .04em .34em; border-radius: 2px; color: var(--ink2); }
+  .navlink { color: var(--slate); transition: color .2s; } .navlink:hover, .navlink.active { color: var(--cobalt); }
+  .nav-tag { font-size: 9.5px; padding: 1px 5px; margin-left: 3px; border: 1px solid var(--rule); color: var(--cobalt); border-radius: 2px; }
+  .log-row:hover .log-title { color: var(--cobalt); }
+  .reader-body p + p { margin-top: 1rem; }
+  .reader-body h3 { font-family: var(--font-title) !important; font-size: 19px; margin-top: 1.6rem; margin-bottom: .5rem; }
+  #reader { visibility: hidden; pointer-events: none; }
+  #reader.open { visibility: visible; pointer-events: auto; }
+  #reader .scrim { opacity: 0; background: rgba(14,14,14,.14); backdrop-filter: blur(6px); transition: opacity .3s; }
+  #reader.open .scrim { opacity: 1; }
+  #reader .panel { background: var(--paper); transform: translateX(100%); transition: transform .45s cubic-bezier(.16,1,.3,1); }
+  #reader.open .panel { transform: none; }
+</style>
+</head>
+<body class="min-h-screen bg-paper text-ink">
+
+<header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b hairline">
+  <nav class="max-w-[1080px] mx-auto px-5 sm:px-6 h-14 flex items-center justify-between gap-4">
+    <a href="index.html" class="flex items-center gap-[9px]">
+      <img src="assets/logo.png" alt="" width="28" height="13" class="h-[13px] w-auto" />
+      <span class="brand-word text-[16px] text-ink2">Syclient <span class="brand-labs">Labs</span></span>
+    </a>
+    <ul class="flex items-center gap-4 sm:gap-6 font-mono text-[11.5px] sm:text-[12px]">
+      <li><a class="navlink" href="vpu.html">VPU 2</a></li>
+      <li><a class="navlink" href="sara.html">Sara / MAG</a></li>
+      <li><a class="navlink" href="spu.html">SPU-1 <span class="nav-tag hidden sm:inline">Silicon</span></a></li>
+      <li><a class="navlink active" href="logs.html">Logs</a></li>
+      <li><a class="navlink" href="index.html#contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="max-w-column mx-auto px-5 sm:px-6">
+  <section class="pt-12 sm:pt-16 pb-20">
+    <div class="flex items-center justify-between mono text-[10px] uppercase tracking-[.16em] text-slate2">
+      <span>Technical Notes</span>
+      <span>03 Entries</span>
+    </div>
+    <hr class="hairline mt-3 mb-10" />
+    <h1 class="font-display font-medium text-[36px] sm:text-[48px] leading-[1.06] mb-10">Research Logs</h1>
+    <ul id="logList" class="border-t hairline"></ul>
+  </section>
+</main>
+
+<div id="reader" class="fixed inset-0 z-50" aria-hidden="true">
+  <div class="scrim absolute inset-0" data-close></div>
+  <article class="panel absolute inset-y-0 right-0 w-full sm:w-[640px] border-l hairline overflow-y-auto">
+    <div class="sticky top-0 z-10 bg-white/95 border-b hairline px-6 sm:px-8 h-12 flex items-center justify-between">
+      <span class="mono text-[11px] text-slate2" id="readerMeta"></span>
+      <button type="button" class="mono text-[11px] text-slate2 hover:text-cobalt" data-close>close ✕</button>
+    </div>
+    <div class="px-6 sm:px-8 pt-8 pb-16">
+      <p class="eyebrow mb-3" id="readerTag"></p>
+      <h2 id="readerTitle" class="font-display font-medium text-[26px] sm:text-[30px] leading-[1.18]"></h2>
+      <div id="readerBody" class="reader-body mt-6 text-[17.5px]"></div>
+    </div>
+  </article>
+</div>
+
+<footer class="border-t hairline">
+  <div class="max-w-column mx-auto px-5 sm:px-6 py-8 flex items-center justify-between mono text-[11px] text-slate2">
+    <a href="spu.html" class="navlink">← SPU-1 Silicon</a>
+    <a href="index.html" class="navlink text-cobalt">Overview →</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  const LOGS = [
+    {
+      date: '2026.11', tag: 'VPU 2 HYPERION', read: '3 min',
+      title: 'Training 1.1B–3.0B Models Under 5.5 GB VRAM at 30× Lower Cost',
+      body: `<p><strong class="font-bold">VPU 2 HYPERION</strong> combines <span class="inline-code">ECO-INT4</span> weights, <span class="inline-code">2:4</span> sparsity, 4-bit <span class="inline-code">MuonQ</span> states, and <span class="inline-code">Engram</span> DMA to train multi-billion-parameter models inside a single 8 GB RTX 3060.</p>
+             <h3>Measured Results</h3>
+             <p><span class="inline-code">VPU2-1.1B</span> runs at <span class="inline-code">8,154.5 tok/s</span> in <span class="inline-code">4,966 MB</span> VRAM; <span class="inline-code">VPU2-3.0B</span> runs at <span class="inline-code">7,076.2 tok/s</span> in <span class="inline-code">5,400 MB</span>. At 1B scale against a 24 GB cloud NVIDIA L4 ($27.27/1B tokens), RTX 3060 + VPU 2 reaches <span class="inline-code">19,762.3 tok/s</span> at <span class="inline-code">$0.91/1B</span> tokens.</p>`
+    },
+    {
+      date: '2026.11', tag: 'Sara Connectome', read: '3 min',
+      title: '9.25 MiB Invariant State Across Unbounded Contexts',
+      body: `<p>Standard Transformer KV-caches grow linearly with sequence length, exhausting 8 GB GPUs past 64K tokens. <strong class="font-bold">Sara Connectome</strong> (351.45M parameters) replaces the KV-cache with a fixed <span class="inline-code">9.25 MiB</span> recurrent state and <span class="inline-code">0.00 MiB</span> context drift.</p>`
+    },
+    {
+      date: '2026.11', tag: 'SPU-1 Silicon', read: '3 min',
+      title: 'Decoupled Access–Execute AI Silicon Without HBM or CoWoS',
+      body: `<p><strong class="font-bold">SPU-1</strong> lowers VPU 2's sparse datapath and ReWY state engine into 28nm silicon (<span class="inline-code">22 mm²</span>, <span class="inline-code">5.17 W</span>). The entire Sara state resides in <span class="inline-code">16–32 MB</span> on-die SRAM, fed by commodity LPDDR5X and Engram NVMe DMA.</p>`
+    }
+  ];
+
+  const list = document.getElementById('logList');
+  list.innerHTML = LOGS.map((l, i) => `
+    <li class="border-b hairline">
+      <button class="log-row w-full text-left grid grid-cols-[72px_1fr] sm:grid-cols-[84px_1fr_auto_18px] gap-x-4 py-5 items-baseline" data-log="${i}">
+        <span class="mono text-[12px] text-slate2">${l.date}</span>
+        <span class="log-title font-display font-medium text-[18.5px] transition-colors">${l.title}</span>
+        <span class="tnr-italic text-[14.5px] text-slate2 col-start-2 sm:col-start-auto">${l.tag} · ${l.read}</span>
+        <span class="mono text-[13px] text-cobalt hidden sm:block">→</span>
+      </button>
+    </li>`).join('');
+
+  const reader = document.getElementById('reader');
+  function openLog(i) {
+    const l = LOGS[i];
+    document.getElementById('readerMeta').textContent = `log 0${i + 1} / 0${LOGS.length}`;
+    document.getElementById('readerTag').textContent = `${l.date} — ${l.tag}`;
+    document.getElementById('readerTitle').textContent = l.title;
+    document.getElementById('readerBody').innerHTML = l.body;
+    reader.classList.add('open');
+    reader.setAttribute('aria-hidden', 'false');
+  }
+  function closeLog() {
+    reader.classList.remove('open');
+    reader.setAttribute('aria-hidden', 'true');
+  }
+  list.addEventListener('click', e => { const b = e.target.closest('[data-log]'); if (b) openLog(+b.dataset.log); });
+  reader.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeLog));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLog(); });
+})();
+</script>
+</body>
+</html>

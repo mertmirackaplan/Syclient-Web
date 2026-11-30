@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>SPU-1 Custom AI Silicon — Syclient Labs</title>
+<meta name="description" content="SPU-1: Decoupled Access–Execute custom AI silicon built around commodity memory without HBM or CoWoS." />
+<link rel="icon" href="assets/favicon.ico" sizes="any" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: { paper: '#FFFFFF', mist: '#F7F8FA', ink: '#141413', ink2: '#0E0E0E', slate2: '#555550', rule: '#E6E6E2', cobalt: '#1E3A8A' },
+        fontFamily: { display: ['"Next Sphere"', '"Space Grotesk"', 'sans-serif'], serif: ['"Times New Roman"', 'Times', 'Georgia', 'serif'], mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'] },
+        maxWidth: { column: '760px' },
+      },
+    },
+  };
+</script>
+<style>
+  @font-face { font-family: 'Next Sphere'; src: local('Next Sphere'), url('assets/fonts/NextSphere-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Next Sphere'; src: local('Next Sphere Medium'), url('assets/fonts/NextSphere-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+  :root { --font-title: 'Next Sphere', 'Space Grotesk', sans-serif; --font-body: 'Times New Roman', Times, Georgia, serif; --font-code: 'JetBrains Mono', ui-monospace, monospace; --paper: #FFFFFF; --mist: #F7F8FA; --ink: #141413; --ink2: #0E0E0E; --slate: #555550; --rule: #E6E6E2; --cobalt: #1E3A8A; }
+  html, body { background: var(--paper); color: var(--ink); font-family: var(--font-body) !important; font-size: 17.5px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, .font-display, .brand-word { font-family: var(--font-title) !important; letter-spacing: -0.015em; color: var(--ink2); }
+  .brand-word { font-weight: 600; } .brand-labs { font-weight: 400; color: var(--slate); }
+  .mono, code, .eyebrow, .navlink { font-family: var(--font-code) !important; }
+  .hairline { border-color: var(--rule) !important; }
+  hr.hairline { border: 0; height: 1px; background: var(--rule); }
+  .eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--slate); }
+  .inline-code { font-family: var(--font-code) !important; font-size: .8em; background: var(--mist); border: 1px solid var(--rule); padding: .04em .34em; border-radius: 2px; color: var(--ink2); }
+  .navlink { color: var(--slate); transition: color .2s; } .navlink:hover, .navlink.active { color: var(--cobalt); }
+  .nav-tag { font-size: 9.5px; padding: 1px 5px; margin-left: 3px; border: 1px solid var(--rule); color: var(--cobalt); border-radius: 2px; }
+
+  .studio-stage { position: relative; aspect-ratio: 16 / 9; min-height: 220px; background: radial-gradient(circle at 50% 42%, #1B1C22 0%, #0D0E12 68%, #070709 100%); border: 1px solid var(--rule); overflow: hidden; display: grid; place-items: center; }
+  .studio-render { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; }
+  .chip-pkg { width: clamp(140px, 26vw, 210px); aspect-ratio: 1; background: linear-gradient(145deg, #1A1A1E 0%, #0B0B0D 55%, #16161B 100%); border: 1px solid rgba(212, 175, 55, .45); border-radius: 10px; box-shadow: 0 28px 60px -18px rgba(0,0,0,.85); display: grid; place-items: center; transform: rotateX(18deg) rotateZ(-14deg); }
+  .chip-die { width: 72%; height: 72%; border-radius: 5px; background: #0B0B0D; border: 1px solid rgba(212, 175, 55, .32); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .chip-brand { font-family: var(--font-code); font-size: 9px; letter-spacing: .24em; color: #D4AF37; }
+  .chip-model { font-family: var(--font-title); font-size: 24px; font-weight: 600; color: #F5E6B3; }
+  .chip-meta { font-family: var(--font-code); font-size: 8.5px; letter-spacing: .16em; color: rgba(212, 175, 55, .7); }
+  .studio-tag { position: absolute; left: 14px; bottom: 12px; z-index: 3; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .62); }
+  .studio-tag.right { left: auto; right: 14px; color: #D4AF37; }
+
+  .spec-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--rule); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  @media (min-width: 640px) { .spec-grid { grid-template-columns: repeat(4, 1fr); } }
+  .spec-grid > div { background: var(--paper); padding: 1.1rem .9rem; }
+  .spec-v { font-family: var(--font-title); font-size: 21px; font-weight: 500; color: var(--ink2); margin-top: .4rem; line-height: 1.15; }
+  .spec-v small { font-family: var(--font-code); font-size: 11px; color: var(--slate); font-weight: 400; }
+  .spec-s { font-family: var(--font-code); font-size: 10.5px; color: var(--cobalt); margin-top: .3rem; }
+
+  .tier { display: grid; grid-template-columns: 74px 1fr; gap: 14px; padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+  .tier-k { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--cobalt); padding-top: 3px; }
+</style>
+</head>
+<body class="min-h-screen bg-paper text-ink">
+
+<header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b hairline">
+  <nav class="max-w-[1080px] mx-auto px-5 sm:px-6 h-14 flex items-center justify-between gap-4">
+    <a href="index.html" class="flex items-center gap-[9px]">
+      <img src="assets/logo.png" alt="" width="28" height="13" class="h-[13px] w-auto" />
+      <span class="brand-word text-[16px] text-ink2">Syclient <span class="brand-labs">Labs</span></span>
+    </a>
+    <ul class="flex items-center gap-4 sm:gap-6 font-mono text-[11.5px] sm:text-[12px]">
+      <li><a class="navlink" href="vpu.html">VPU 2</a></li>
+      <li><a class="navlink" href="sara.html">Sara / MAG</a></li>
+      <li><a class="navlink active" href="spu.html">SPU-1 <span class="nav-tag hidden sm:inline">Silicon</span></a></li>
+      <li class="hidden sm:block"><a class="navlink" href="logs.html">Logs</a></li>
+      <li><a class="navlink" href="index.html#contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="max-w-column mx-auto px-5 sm:px-6">
+  <section class="pt-12 sm:pt-16 pb-10">
+    <div class="flex items-center justify-between mono text-[10px] uppercase tracking-[.16em] text-slate2">
+      <span>Layer 03 · Physical AI Chip</span>
+      <span>28nm Target</span>
+    </div>
+    <hr class="hairline mt-3 mb-10" />
+    <h1 class="font-display font-medium text-[36px] sm:text-[48px] leading-[1.06]">SPU-1 Processor</h1>
+    <p class="mt-4 text-[19px] leading-[1.68] text-slate2 max-w-[620px]">
+      A Decoupled Access–Execute (DAE) processor lowering VPU 2's sparse datapath and ReWY state engine into silicon—without HBM or CoWoS.
+    </p>
+  </section>
+
+  <!-- Chip Showcase -->
+  <figure class="mb-14">
+    <div class="studio-stage">
+      <img class="studio-render" src="assets/spu-1-render.png" alt="SYCLIENT SPU-1 render" loading="lazy" onerror="this.remove()" />
+      <div class="chip-pkg" aria-hidden="true">
+        <div class="chip-die">
+          <span class="chip-brand">SYCLIENT</span>
+          <span class="chip-model">SPU-1</span>
+          <span class="chip-meta">DAE · 28NM · PRO</span>
+        </div>
+      </div>
+      <span class="studio-tag mono">SYCLIENT SPU-1 · package study</span>
+      <span class="studio-tag right mono">no HBM / no CoWoS</span>
+    </div>
+  </figure>
+
+  <!-- 28nm Targets -->
+  <section class="pb-14">
+    <p class="eyebrow mb-3">01 · SPU-1 Pro (28nm) Design Targets</p>
+    <dl class="spec-grid">
+      <div><dt class="eyebrow">Die area</dt><dd class="spec-v">22 <small>mm²</small></dd></div>
+      <div><dt class="eyebrow">Board power</dt><dd class="spec-v">5.17 <small>W</small></dd></div>
+      <div><dt class="eyebrow">Sparse training</dt><dd class="spec-v">10,012 <small>tok/s</small></dd><dd class="spec-s">0.52 J / 1K tok</dd></div>
+      <div><dt class="eyebrow">Inference</dt><dd class="spec-v">694 <small>tok/s</small></dd><dd class="spec-s">batch 1 target</dd></div>
+    </dl>
+  </section>
+
+  <!-- 3-Tier Memory -->
+  <section class="pb-14">
+    <p class="eyebrow mb-3">02 · Three-Tier Commodity Memory</p>
+    <div class="border-t hairline">
+      <div class="tier">
+        <span class="tier-k mono">Tier 1</span>
+        <div><strong class="font-display font-medium">On-die SRAM (16–32 MB)</strong> — Holds 100% of the Sara O(1) state (<span class="inline-code">0.0 MB/tok</span> spill).</div>
+      </div>
+      <div class="tier">
+        <span class="tier-k mono">Tier 2</span>
+        <div><strong class="font-display font-medium">Commodity LPDDR5X</strong> — Streams <span class="inline-code">ECO-INT4</span> weights without HBM stacks.</div>
+      </div>
+      <div class="tier">
+        <span class="tier-k mono">Tier 3</span>
+        <div><strong class="font-display font-medium">Host DRAM / NVMe</strong> — Deterministic <span class="inline-code">Engram</span> DMA scheduled ahead of compute.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Roadmap -->
+  <section class="pb-20">
+    <p class="eyebrow mb-4">03 · Silicon Roadmap</p>
+    <div class="grid sm:grid-cols-3 gap-6 border-t hairline pt-6">
+      <div>
+        <span class="mono text-[10.5px] text-cobalt">01 · FPGA</span>
+        <p class="font-display font-medium text-[18px] mt-1">Tang Nano 20K</p>
+        <p class="mt-1 text-[15.5px] text-slate2">RTL bring-up of the DAE datapath and ReWY engine.</p>
+      </div>
+      <div>
+        <span class="mono text-[10.5px] text-cobalt">02 · Open Shuttle</span>
+        <p class="font-display font-medium text-[18px] mt-1">Tiny Tapeout 130nm</p>
+        <p class="mt-1 text-[15.5px] text-slate2">First physical silicon of the state-engine core.</p>
+      </div>
+      <div>
+        <span class="mono text-[10.5px] text-cobalt">03 · ASIC</span>
+        <p class="font-display font-medium text-[18px] mt-1">28nm MPW</p>
+        <p class="mt-1 text-[15.5px] text-slate2">Full SPU-1 Pro multi-project wafer tape-out.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="border-t hairline">
+  <div class="max-w-column mx-auto px-5 sm:px-6 py-8 flex items-center justify-between mono text-[11px] text-slate2">
+    <a href="sara.html" class="navlink">← Sara / MAG</a>
+    <a href="logs.html" class="navlink text-cobalt">Next: Research Logs →</a>
+  </div>
+</footer>
+</body>
+</html>

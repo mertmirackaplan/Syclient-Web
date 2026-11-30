@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>MAG &amp; Sara Connectome — Syclient Labs</title>
+<meta name="description" content="Constant-memory O(1) artificial brain architecture with 9.25 MiB invariant state and 1-line open-weight patching." />
+<link rel="icon" href="assets/favicon.ico" sizes="any" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: { paper: '#FFFFFF', mist: '#F7F8FA', ink: '#141413', ink2: '#0E0E0E', slate2: '#555550', rule: '#E6E6E2', cobalt: '#1E3A8A' },
+        fontFamily: { display: ['"Next Sphere"', '"Space Grotesk"', 'sans-serif'], serif: ['"Times New Roman"', 'Times', 'Georgia', 'serif'], mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'] },
+        maxWidth: { column: '760px' },
+      },
+    },
+  };
+</script>
+<style>
+  @font-face { font-family: 'Next Sphere'; src: local('Next Sphere'), url('assets/fonts/NextSphere-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Next Sphere'; src: local('Next Sphere Medium'), url('assets/fonts/NextSphere-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+  :root { --font-title: 'Next Sphere', 'Space Grotesk', sans-serif; --font-body: 'Times New Roman', Times, Georgia, serif; --font-code: 'JetBrains Mono', ui-monospace, monospace; --paper: #FFFFFF; --mist: #F7F8FA; --ink: #141413; --ink2: #0E0E0E; --slate: #555550; --rule: #E6E6E2; --cobalt: #1E3A8A; }
+  html, body { background: var(--paper); color: var(--ink); font-family: var(--font-body) !important; font-size: 17.5px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, .font-display, .brand-word { font-family: var(--font-title) !important; letter-spacing: -0.015em; color: var(--ink2); }
+  .brand-word { font-weight: 600; } .brand-labs { font-weight: 400; color: var(--slate); }
+  .mono, code, .eyebrow, .navlink, .seg-btn, .copy-btn { font-family: var(--font-code) !important; }
+  .hairline { border-color: var(--rule) !important; }
+  hr.hairline { border: 0; height: 1px; background: var(--rule); }
+  .eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--slate); }
+  .inline-code { font-family: var(--font-code) !important; font-size: .8em; background: var(--mist); border: 1px solid var(--rule); padding: .04em .34em; border-radius: 2px; color: var(--ink2); }
+  .navlink { color: var(--slate); transition: color .2s; } .navlink:hover, .navlink.active { color: var(--cobalt); }
+  .nav-tag { font-size: 9.5px; padding: 1px 5px; margin-left: 3px; border: 1px solid var(--rule); color: var(--cobalt); border-radius: 2px; }
+  .seg-btn { font-size: 11px; line-height: 1; padding: 6px 12px; border: 1px solid var(--rule); color: var(--slate); background: var(--paper); }
+  .seg-btn + .seg-btn { margin-left: -1px; }
+  .seg-btn[aria-pressed="true"] { background: var(--ink2); border-color: var(--ink2); color: var(--paper); }
+  #chart .axis line { stroke: var(--rule); stroke-width: 1; }
+  #chart .axis text { fill: var(--slate); font-family: var(--font-code); font-size: 10px; }
+  #tooltip { background: var(--paper); box-shadow: 0 10px 30px -18px rgba(14, 14, 14, .35); z-index: 5; }
+</style>
+</head>
+<body class="min-h-screen bg-paper text-ink">
+
+<header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b hairline">
+  <nav class="max-w-[1080px] mx-auto px-5 sm:px-6 h-14 flex items-center justify-between gap-4">
+    <a href="index.html" class="flex items-center gap-[9px]">
+      <img src="assets/logo.png" alt="" width="28" height="13" class="h-[13px] w-auto" />
+      <span class="brand-word text-[16px] text-ink2">Syclient <span class="brand-labs">Labs</span></span>
+    </a>
+    <ul class="flex items-center gap-4 sm:gap-6 font-mono text-[11.5px] sm:text-[12px]">
+      <li><a class="navlink" href="vpu.html">VPU 2</a></li>
+      <li><a class="navlink active" href="sara.html">Sara / MAG</a></li>
+      <li><a class="navlink" href="spu.html">SPU-1 <span class="nav-tag hidden sm:inline">Silicon</span></a></li>
+      <li class="hidden sm:block"><a class="navlink" href="logs.html">Logs</a></li>
+      <li><a class="navlink" href="index.html#contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="max-w-column mx-auto px-5 sm:px-6">
+  <section class="pt-12 sm:pt-16 pb-12">
+    <div class="flex items-center justify-between mono text-[10px] uppercase tracking-[.16em] text-slate2">
+      <span>Layer 02 · Neural Architecture</span>
+      <span>O(1) State</span>
+    </div>
+    <hr class="hairline mt-3 mb-10" />
+    <h1 class="font-display font-medium text-[36px] sm:text-[48px] leading-[1.06]">MAG / Sara Connectome</h1>
+    <p class="mt-4 text-[19px] leading-[1.68] text-slate2 max-w-[620px]" data-math>
+      Replaces growing Transformer KV-caches with a fixed <span class="inline-code">9.25 MiB</span> $O(1)$ recurrent state—scaling to unbounded contexts on 8 GB GPUs.
+    </p>
+    <div class="mt-5 flex items-center gap-3">
+      <code class="inline-code text-[12.5px]">pip install sara</code>
+      <button type="button" id="copyBtn" class="copy-btn mono text-[11px] text-slate2 hover:text-cobalt">copy</button>
+    </div>
+  </section>
+
+  <!-- Interactive Memory Chart -->
+  <section class="pb-14">
+    <div class="flex items-center justify-between gap-3 mb-4">
+      <div class="flex" role="group">
+        <button type="button" class="seg-btn" data-view="chart" aria-pressed="true">chart</button>
+        <button type="button" class="seg-btn" data-view="table" aria-pressed="false">table</button>
+      </div>
+      <div class="flex" role="group">
+        <button type="button" class="seg-btn" data-scale="linear" aria-pressed="true">linear</button>
+        <button type="button" class="seg-btn" data-scale="log" aria-pressed="false">log₂</button>
+      </div>
+    </div>
+
+    <div id="chartWrap" class="relative border-t border-b hairline py-4">
+      <svg id="chart" viewBox="0 0 700 320" class="w-full h-auto block" role="img" aria-label="Memory scaling chart"></svg>
+      <div id="tooltip" class="pointer-events-none absolute hidden border hairline px-3 py-2 mono text-[11px] leading-[1.6] text-ink"></div>
+    </div>
+
+    <div id="tableWrap" class="hidden border-t hairline overflow-x-auto">
+      <table class="w-full mono text-[12px] min-w-[460px]">
+        <thead>
+          <tr class="text-slate2 text-left border-b hairline">
+            <th class="py-2.5 font-normal">context</th>
+            <th class="py-2.5 font-normal text-right">transformer KV</th>
+            <th class="py-2.5 font-normal text-right">transformer total</th>
+            <th class="py-2.5 font-normal text-right">sara state</th>
+            <th class="py-2.5 font-normal text-right">sara total</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="mt-4 flex flex-wrap gap-x-6 gap-y-2 mono text-[11px] text-slate2" data-math>
+      <span>— Standard Transformer (351.3M), $O(N)$ KV-cache</span>
+      <span class="text-cobalt">— Sara Connectome (351.45M), $O(1)$ fixed state (9.25 MiB)</span>
+    </div>
+  </section>
+
+  <!-- 3 Concise Pillars -->
+  <section class="pb-20">
+    <div class="grid sm:grid-cols-3 gap-6 border-t hairline pt-7">
+      <div>
+        <p class="eyebrow text-cobalt mb-1.5">01 · Memory</p>
+        <p class="font-display font-medium text-[18px]">0.00 MiB Drift</p>
+        <p class="mt-1 text-[15.5px] text-slate2">Transformers hit OOM past 64K tokens on 8 GB GPUs; Sara stays flat at 9.25 MiB.</p>
+      </div>
+      <div>
+        <p class="eyebrow text-cobalt mb-1.5">02 · Compute</p>
+        <p class="font-display font-medium text-[18px]">Adaptive Thinking</p>
+        <p class="mt-1 text-[15.5px] text-slate2">Routine tokens take 1 reflex step; hard tokens trigger 1–8 verification steps.</p>
+      </div>
+      <div>
+        <p class="eyebrow text-cobalt mb-1.5">03 · Compatibility</p>
+        <p class="font-display font-medium text-[18px]">1-Line Patch</p>
+        <p class="mt-1 text-[15.5px] text-slate2">Train native MAG models from scratch or patch open weights like Qwen and Kumru.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="border-t hairline">
+  <div class="max-w-column mx-auto px-5 sm:px-6 py-8 flex items-center justify-between mono text-[11px] text-slate2">
+    <a href="vpu.html" class="navlink">← VPU 2</a>
+    <a href="spu.html" class="navlink text-cobalt">Next: SPU-1 Silicon →</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  if (typeof window.renderMathInElement === 'function') {
+    window.renderMathInElement(document.body, { delimiters: [{ left: '$', right: '$', display: false }], throwOnError: false });
+  }
+  const copyBtn = document.getElementById('copyBtn');
+  copyBtn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText('pip install sara'); } catch (e) {}
+    copyBtn.textContent = 'copied'; setTimeout(() => copyBtn.textContent = 'copy', 1200);
+  });
+
+  const GiB = 1024 ** 3, MiB = 1024 ** 2;
+  const weightsGiB = (351.45e6 * 2) / GiB;
+  const kvPerToken = 2 * 24 * 1024 * 2;
+  const saraStateGiB = (9.2523 * MiB) / GiB;
+  const contexts = [0.5, 1, 2, 4, 8, 16, 32, 64, 128].map(k => k * 1024);
+  const rows = contexts.map(n => ({ n, kv: n * kvPerToken / GiB, tf: weightsGiB + n * kvPerToken / GiB, st: saraStateGiB, sh: weightsGiB + saraStateGiB }));
+  const fmt = g => g < 1 ? (g * 1024).toFixed(g * 1024 < 10 ? 2 : 0) + ' MiB' : g.toFixed(2) + ' GiB';
+  const kLabel = n => n < 1024 ? String(n) : (n / 1024) + 'K';
+
+  document.getElementById('tableBody').innerHTML = rows.map(r => `
+    <tr class="border-b hairline">
+      <td class="py-2.5">${kLabel(r.n)}</td>
+      <td class="py-2.5 text-right text-slate2">${fmt(r.kv)}</td>
+      <td class="py-2.5 text-right">${fmt(r.tf)}</td>
+      <td class="py-2.5 text-right text-slate2">${fmt(r.st)}</td>
+      <td class="py-2.5 text-right text-cobalt">${fmt(r.sh)}</td>
+    </tr>`).join('');
+
+  const svg = document.getElementById('chart'), tip = document.getElementById('tooltip');
+  const W = 700, H = 320, M = { t: 18, r: 24, b: 36, l: 50 }, NS = 'http://www.w3.org/2000/svg';
+  let scale = 'linear';
+  const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
+
+  function draw() {
+    svg.innerHTML = '';
+    const iw = W - M.l - M.r, ih = H - M.t - M.b;
+    const g = el('g', { transform: `translate(${M.l},${M.t})` }, svg);
+    const x = i => (i / (contexts.length - 1)) * iw;
+    const y = scale === 'linear' ? v => ih - (v / 14) * ih : v => ih - ((Math.log2(v) - Math.log2(0.5)) / (Math.log2(16) - Math.log2(0.5))) * ih;
+    const yTicks = scale === 'linear' ? [0, 2, 4, 6, 8, 10, 12, 14] : [0.5, 1, 2, 4, 8, 16];
+
+    const ax = el('g', { class: 'axis' }, g);
+    yTicks.forEach((t, i) => {
+      el('line', { x1: 0, x2: iw, y1: y(t), y2: y(t), 'stroke-dasharray': i ? '2 3' : '' }, ax);
+      el('text', { x: -10, y: y(t) + 3, 'text-anchor': 'end' }, ax).textContent = t;
+    });
+    el('text', { x: -M.l + 4, y: -6 }, ax).textContent = 'GiB';
+    contexts.forEach((n, i) => {
+      el('text', { x: x(i), y: ih + 18, 'text-anchor': 'middle' }, ax).textContent = kLabel(n);
+    });
+    el('line', { x1: 0, x2: iw, y1: y(8), y2: y(8), stroke: '#0E0E0E', 'stroke-opacity': .45, 'stroke-dasharray': '5 4' }, g);
+    el('text', { x: 6, y: y(8) - 6, 'font-size': 9.5, fill: '#555550', 'font-family': 'JetBrains Mono' }, g).textContent = '8 GB GPU CEILING';
+
+    const path = k => rows.map((r, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(r[k]).toFixed(1)}`).join('');
+    el('path', { d: path('tf'), fill: 'none', stroke: '#141413', 'stroke-width': 1.3 }, g);
+    el('path', { d: path('sh'), fill: 'none', stroke: '#1E3A8A', 'stroke-width': 1.6 }, g);
+    rows.forEach((r, i) => {
+      el('circle', { cx: x(i), cy: y(r.tf), r: 2.3, fill: '#FFFFFF', stroke: '#141413' }, g);
+      el('circle', { cx: x(i), cy: y(r.sh), r: 2.3, fill: '#1E3A8A' }, g);
+    });
+
+    const guide = el('line', { y1: 0, y2: ih, stroke: '#555550', 'stroke-width': .75, 'stroke-dasharray': '2 2', visibility: 'hidden' }, g);
+    const hit = el('rect', { x: 0, y: 0, width: iw, height: ih, fill: 'transparent' }, g);
+    hit.addEventListener('mousemove', evt => {
+      const pt = svg.createSVGPoint(); pt.x = evt.clientX; pt.y = evt.clientY;
+      const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+      const i = Math.max(0, Math.min(contexts.length - 1, Math.round(((p.x - M.l) / iw) * (contexts.length - 1))));
+      const r = rows[i];
+      guide.setAttribute('x1', x(i)); guide.setAttribute('x2', x(i)); guide.setAttribute('visibility', 'visible');
+      tip.innerHTML = `<div class="text-slate2">context ${kLabel(r.n)}</div><div>transformer ${fmt(r.tf)}</div><div class="text-cobalt">sara ${fmt(r.sh)}</div>`;
+      tip.classList.remove('hidden');
+      const wrap = document.getElementById('chartWrap').getBoundingClientRect();
+      const sx = wrap.width / W;
+      tip.style.left = Math.min(wrap.width - 175, (M.l + x(i)) * sx + 10) + 'px';
+      tip.style.top = '16px';
+    });
+    hit.addEventListener('mouseleave', () => { guide.setAttribute('visibility', 'hidden'); tip.classList.add('hidden'); });
+  }
+  draw();
+
+  document.querySelectorAll('[data-scale]').forEach(b => b.addEventListener('click', () => {
+    scale = b.dataset.scale;
+    document.querySelectorAll('[data-scale]').forEach(o => o.setAttribute('aria-pressed', o === b));
+    draw();
+  }));
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+    const v = b.dataset.view;
+    document.querySelectorAll('[data-view]').forEach(o => o.setAttribute('aria-pressed', o === b));
+    document.getElementById('chartWrap').classList.toggle('hidden', v !== 'chart');
+    document.getElementById('tableWrap').classList.toggle('hidden', v !== 'table');
+  }));
+})();
+</script>
+</body>
+</html>
