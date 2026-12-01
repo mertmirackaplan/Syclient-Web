@@ -76,7 +76,7 @@
       Replaces growing Transformer KV-caches with a fixed <span class="inline-code">9.25 MiB</span> $O(1)$ recurrent state—scaling to unbounded contexts on 8 GB GPUs.
     </p>
     <div class="mt-5 flex items-center gap-3">
-      <code class="inline-code text-[12.5px]">pip install sara</code>
+      <code class="inline-code text-[12.5px]">pip install syclient-sara</code>
       <button type="button" id="copyBtn" class="copy-btn mono text-[11px] text-slate2 hover:text-cobalt">copy</button>
     </div>
   </section>
@@ -156,7 +156,7 @@
   }
   const copyBtn = document.getElementById('copyBtn');
   copyBtn.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText('pip install sara'); } catch (e) {}
+    try { await navigator.clipboard.writeText('pip install syclient-sara'); } catch (e) {}
     copyBtn.textContent = 'copied'; setTimeout(() => copyBtn.textContent = 'copy', 1200);
   });
 
