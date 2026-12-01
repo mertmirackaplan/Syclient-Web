@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Syclient Labs — Constant-Memory AI &amp; Custom Silicon</title>
-<meta name="description" content="Syclient Labs builds VPU 2 HYPERION, MAG / Sara Connectome O(1) models, and SPU-1 custom AI silicon." />
+<title>Syclient Labs — Constant-Memory AI Infrastructure &amp; Custom Silicon</title>
+<meta name="description" content="Syclient Labs replaces linear O(N) Transformer KV-caches with an invariant O(1) constant-memory architecture across open runtime software (syclient-sara + VPU 2), foundation models (MAG / Sara), and custom silicon (SPU-1)." />
 <meta name="theme-color" content="#FFFFFF" />
 <link rel="icon" href="assets/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<link rel="manifest" href="site.webmanifest" />
 
 <script>
   (function () {
@@ -77,7 +79,7 @@
   h1, h2, h3, .font-display, .brand-word { font-family: var(--font-title) !important; letter-spacing: -0.015em; color: var(--ink2); }
   .brand-word { font-weight: 600; letter-spacing: 0.01em; }
   .brand-labs { font-weight: 400; color: var(--slate); }
-  .mono, code, .eyebrow, .navlink, .cta-link, .submit-btn { font-family: var(--font-code) !important; }
+  .mono, code, .eyebrow, .navlink, .cta-link, .submit-btn, .cmd-pill { font-family: var(--font-code) !important; }
   .tnr-italic { font-family: var(--font-body) !important; font-style: italic !important; }
   .hairline { border-color: var(--rule) !important; }
   hr.hairline { border: 0; height: 1px; background: var(--rule); transform-origin: 0 50%; }
@@ -107,10 +109,15 @@
   .cta-link.quiet { color: var(--slate); }
   .cta-link.quiet:hover { color: var(--cobalt); }
 
+  .cmd-pill { display: inline-flex; align-items: center; gap: 10px; background: var(--mist); border: 1px solid var(--rule); padding: 7px 12px; border-radius: 2px; font-size: 12px; color: var(--ink2); transition: border-color .2s ease, background-color .2s ease; cursor: pointer; }
+  .cmd-pill:hover { border-color: var(--cobalt); background: var(--paper); }
+  .cmd-pill .cmd-action { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--cobalt); border-left: 1px solid var(--rule); padding-left: 10px; }
+
   .track { position: relative; display: block; }
   .track::before { content: ''; position: absolute; left: -14px; top: 28px; bottom: 28px; width: 2px; background: var(--cobalt); transform: scaleY(0); transform-origin: 50% 0; transition: transform .5s var(--ease-out); }
   .track-body, .track-label { transition: transform .55s var(--ease-out); }
   .track-n { display: block; color: var(--cobalt); margin-bottom: 4px; letter-spacing: .1em; }
+  .track-sub { display: block; margin-top: 3px; font-size: 9.5px; letter-spacing: .06em; text-transform: none; color: var(--slate); opacity: .78; }
   @media (hover: hover) {
     .track:hover::before { transform: scaleY(1); }
     .track:hover .track-body { transform: translateX(6px); }
@@ -166,9 +173,9 @@
       <li class="hidden md:block"><a class="navlink" href="vpu.html">VPU 2</a></li>
       <li class="hidden md:block"><a class="navlink" href="sara.html">Sara / MAG</a></li>
       <li class="hidden md:block"><a class="navlink text-ink2" href="spu.html">SPU-1 <span class="nav-tag">Silicon</span></a></li>
-      <li class="hidden md:block"><a class="navlink" href="logs.html">Logs</a></li>
+      <li class="hidden md:block"><a class="navlink" href="logs.html">Research</a></li>
       <li class="hidden md:block"><a class="navlink" href="#contact">Contact</a></li>
-      <li><a class="navlink" href="https://github.com/mertmirackaplan" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a class="navlink" href="https://github.com/Syclient/sara" target="_blank" rel="noopener">GitHub</a></li>
       <li class="md:hidden"><button id="menuBtn" type="button" class="navlink" aria-expanded="false" aria-controls="mobileMenu">Menu</button></li>
     </ul>
   </nav>
@@ -177,7 +184,7 @@
       <li><a class="navlink" href="vpu.html">VPU 2</a></li>
       <li><a class="navlink" href="sara.html">Sara / MAG</a></li>
       <li><a class="navlink" href="spu.html">SPU-1 Silicon</a></li>
-      <li><a class="navlink" href="logs.html">Logs</a></li>
+      <li><a class="navlink" href="logs.html">Research</a></li>
       <li><a class="navlink" href="#contact">Contact</a></li>
     </ul>
   </div>
@@ -188,7 +195,7 @@
   <!-- ───────── Hero ───────── -->
   <section class="pt-14 sm:pt-20 pb-16 sm:pb-24">
     <div class="flex items-center justify-between mono text-[10px] uppercase tracking-[.16em] text-slate2" data-hero="meta">
-      <span>Syclient Labs · AI Infrastructure &amp; Silicon</span>
+      <span>Syclient Labs · Vertical AI Infrastructure &amp; Silicon</span>
       <span class="hidden sm:inline">01 / Overview</span>
     </div>
     <hr class="hairline mt-3 mb-14 sm:mb-20" data-draw />
@@ -203,25 +210,29 @@
       </h1>
     </div>
 
-    <p class="mt-9 text-[19px] leading-[1.68] text-ink/90 max-w-[640px]" data-hero="p" data-math>
-      We replace growing Transformer KV-caches with an invariant $O(1)$ neural architecture—shipping across a GPU execution engine (<strong class="font-bold">VPU 2</strong>), foundation models (<strong class="font-bold">MAG / Sara</strong>), and custom AI silicon (<strong class="font-bold">SPU-1</strong>).
+    <p class="mt-9 text-[19px] leading-[1.68] text-ink/90 max-w-[650px]" data-hero="p" data-math>
+      Standard Transformers hit a linear $O(N)$ KV-cache memory wall. Syclient replaces it with an invariant $O(1)$ constant-memory architecture—running today on commodity GPUs via our open runtime (<span class="inline-code">syclient-sara</span>) and execution engine (<strong class="font-bold">VPU 2</strong>), powering reference foundation models (<strong class="font-bold">MAG / Sara</strong>), and scaling into ultra-low-power custom silicon (<strong class="font-bold">SPU-1</strong>).
     </p>
 
-    <div class="mt-8 flex flex-wrap items-baseline gap-x-8 gap-y-3 mono text-[12.5px]" data-hero="cta">
+    <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 mono text-[12.5px]" data-hero="cta">
+      <button type="button" id="heroCopyBtn" class="cmd-pill" aria-label="Copy pip install syclient-sara">
+        <span><span class="text-slate2 select-none">$ </span>pip install syclient-sara</span>
+        <span class="cmd-action" id="heroCopyLabel">copy</span>
+      </button>
       <a href="spu.html" class="cta-link text-cobalt">Explore SPU-1 Silicon →</a>
-      <a href="vpu.html" class="cta-link quiet">View VPU 2 Benchmarks →</a>
+      <a href="https://github.com/Syclient/sara" target="_blank" rel="noopener" class="cta-link quiet">GitHub: Syclient/sara →</a>
     </div>
   </section>
 
   <!-- ───────── Key Metrics Strip ───────── -->
   <section class="pb-16 sm:pb-24" data-reveal>
-    <dl class="metric-strip" data-math>
-      <div>
+    <dl class="metric-strip">
+      <div data-math>
         <dt class="eyebrow">State Footprint</dt>
         <dd class="metric-v">9.25 MiB</dd>
         <p class="mt-1 mono text-[11px] text-slate2">Fixed $O(1)$ state up to 128K+ tokens</p>
       </div>
-      <div>
+      <div class="no-math">
         <dt class="eyebrow">Training Cost</dt>
         <dd class="metric-v text-cobalt">30× Lower</dd>
         <p class="mt-1 mono text-[11px] text-slate2">$0.91 vs. $27.27 / 1B tokens (L4)</p>
@@ -229,42 +240,42 @@
       <div>
         <dt class="eyebrow">Silicon Architecture</dt>
         <dd class="metric-v">No HBM</dd>
-        <p class="mt-1 mono text-[11px] text-slate2">On-die SRAM + LPDDR5X + Engram DMA</p>
+        <p class="mt-1 mono text-[11px] text-slate2">On-die SRAM + LPDDR5X + Host DMA</p>
       </div>
     </dl>
   </section>
 
-  <!-- ───────── Three-Layer Architecture (Index to Subpages) ───────── -->
+  <!-- ───────── Three-Layer Vertical Stack ───────── -->
   <section class="pb-20 sm:pb-24">
     <div class="flex items-baseline justify-between gap-4 mb-6">
-      <h2 data-tw="true" class="font-display font-medium text-[23px] sm:text-[25px]">Architecture Stack</h2>
-      <span class="eyebrow" data-reveal>Select layer</span>
+      <h2 data-tw="true" class="font-display font-medium text-[23px] sm:text-[25px]">Vertical Architecture Stack</h2>
+      <span class="eyebrow" data-reveal>Software → Models → Silicon</span>
     </div>
 
     <div class="rule-t" data-draw>
-      <a href="vpu.html" class="track rule-b py-7 grid sm:grid-cols-[140px_1fr_24px] gap-2 sm:gap-6 items-baseline" data-draw data-reveal>
-        <div class="track-label mono text-[11px] uppercase tracking-[.12em] text-slate2"><span class="track-n">01</span>Engine</div>
+      <a href="vpu.html" class="track rule-b py-7 grid sm:grid-cols-[155px_1fr_24px] gap-2 sm:gap-6 items-baseline" data-draw data-reveal>
+        <div class="track-label mono text-[11px] uppercase tracking-[.12em] text-slate2"><span class="track-n">01</span>Software Runtime<span class="track-sub">GPU execution engine</span></div>
         <div class="track-body">
           <h3 class="font-display font-medium text-[21px] transition-colors">VPU 2 · HYPERION</h3>
-          <p class="mt-1.5 text-[17px] text-slate2">Trains 1.1B–3.0B models inside 5.5 GB VRAM at 19,762 tok/s.</p>
+          <p class="mt-1.5 text-[17px] text-slate2">Sub-4-bit sparse execution and compressed state training: 1.1B–3.0B models inside 5.5 GB VRAM at up to 19,762 tok/s.</p>
         </div>
         <span class="mono text-[14px] text-cobalt hidden sm:block">→</span>
       </a>
 
-      <a href="sara.html" class="track rule-b py-7 grid sm:grid-cols-[140px_1fr_24px] gap-2 sm:gap-6 items-baseline" data-draw data-reveal>
-        <div class="track-label mono text-[11px] uppercase tracking-[.12em] text-slate2"><span class="track-n">02</span>Models</div>
+      <a href="sara.html" class="track rule-b py-7 grid sm:grid-cols-[155px_1fr_24px] gap-2 sm:gap-6 items-baseline" data-draw data-reveal>
+        <div class="track-label mono text-[11px] uppercase tracking-[.12em] text-slate2"><span class="track-n">02</span>Foundation Models<span class="track-sub">open runtime &amp; weights</span></div>
         <div class="track-body">
           <h3 class="font-display font-medium text-[21px] transition-colors">MAG / Sara Connectome</h3>
-          <p class="mt-1.5 text-[17px] text-slate2" data-math>Native $O(1)$ constant-memory models and 1-line patching for open weights.</p>
+          <p class="mt-1.5 text-[17px] text-slate2" data-math>Open <span class="inline-code">syclient-sara</span> runtime with verifiable 9.25 MiB $O(1)$ state, native MAG models, and 1-line patching for open weights.</p>
         </div>
         <span class="mono text-[14px] text-cobalt hidden sm:block">→</span>
       </a>
 
-      <a href="spu.html" class="track rule-b py-7 grid sm:grid-cols-[140px_1fr_24px] gap-2 sm:gap-6 items-baseline" data-draw data-reveal>
-        <div class="track-label mono text-[11px] uppercase tracking-[.12em] text-slate2"><span class="track-n">03</span>Silicon</div>
+      <a href="spu.html" class="track rule-b py-7 grid sm:grid-cols-[155px_1fr_24px] gap-2 sm:gap-6 items-baseline" data-draw data-reveal>
+        <div class="track-label mono text-[11px] uppercase tracking-[.12em] text-slate2"><span class="track-n">03</span>Custom Silicon<span class="track-sub">controlled hardware IP</span></div>
         <div class="track-body">
           <h3 class="font-display font-medium text-[21px] transition-colors">SPU-1 Processor</h3>
-          <p class="mt-1.5 text-[17px] text-slate2">28nm Decoupled Access–Execute AI chip with zero HBM or CoWoS.</p>
+          <p class="mt-1.5 text-[17px] text-slate2">28nm Decoupled Access–Execute AI chip with on-die SRAM state residency and zero HBM or CoWoS packaging.</p>
         </div>
         <span class="mono text-[14px] text-cobalt hidden sm:block">→</span>
       </a>
@@ -281,11 +292,12 @@
     </div>
     <p class="tnr-italic text-[17px] text-slate2 mb-10 max-w-[560px]" data-reveal>For VPU 2 evaluations, enterprise 8 GB deployments, and SPU-1 silicon partnerships.</p>
 
-    <div class="grid sm:grid-cols-[190px_1fr] gap-10 sm:gap-8">
+    <div class="grid sm:grid-cols-[200px_1fr] gap-10 sm:gap-8">
       <div class="space-y-4 text-[15.5px]" data-reveal>
         <div><p class="eyebrow mb-1">Email</p><p><a class="link" href="mailto:mert@syclient.ai">mert@syclient.ai</a></p></div>
-        <div><p class="eyebrow mb-1">Code</p><p><a class="link" href="https://github.com/mertmirackaplan" target="_blank" rel="noopener">github.com/mertmirackaplan</a></p></div>
-        <div><p class="eyebrow mb-1">Weights</p><p><a class="link" href="https://huggingface.co/mertmirac" target="_blank" rel="noopener">huggingface.co/mertmirac</a></p></div>
+        <div><p class="eyebrow mb-1">Open Source</p><p><a class="link" href="https://github.com/Syclient/sara" target="_blank" rel="noopener">github.com/Syclient/sara</a></p></div>
+        <div><p class="eyebrow mb-1">PyPI</p><p><a class="link" href="https://pypi.org/project/syclient-sara/" target="_blank" rel="noopener">pypi.org/project/syclient-sara</a></p></div>
+        <div><p class="eyebrow mb-1">Weights</p><p><a class="link" href="https://huggingface.co/Syclient" target="_blank" rel="noopener">huggingface.co/Syclient</a></p></div>
         <div><p class="eyebrow mb-1">LinkedIn</p><p><a class="link" href="https://www.linkedin.com/in/mertmirackaplan/" target="_blank" rel="noopener">in/mertmirackaplan</a></p></div>
       </div>
 
@@ -302,8 +314,9 @@
           <label class="field-label text-[15.5px]" for="cf-message">Message</label>
           <textarea class="field-input text-[17px]" id="cf-message" name="message" rows="4" required></textarea>
         </div>
-        <div class="mt-7">
+        <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
           <button type="submit" class="submit-btn">Send message →</button>
+          <span class="tnr-italic text-[14px] text-slate2">Handled under our <a class="link" href="privacy.html#contact-form">privacy policy</a>.</span>
         </div>
         <p id="formStatus" class="form-status" role="status" aria-live="polite"></p>
       </form>
@@ -326,7 +339,9 @@
       <li><a class="navlink" href="vpu.html">VPU 2</a></li>
       <li><a class="navlink" href="sara.html">Sara / MAG</a></li>
       <li><a class="navlink" href="spu.html">SPU-1</a></li>
-      <li><a class="navlink" href="logs.html">Logs</a></li>
+      <li><a class="navlink" href="logs.html">Research</a></li>
+      <li><a class="navlink" href="https://github.com/Syclient" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a class="navlink" href="https://huggingface.co/Syclient" target="_blank" rel="noopener">HuggingFace</a></li>
       <li><a class="navlink" href="privacy.html">Privacy</a></li>
     </ul>
   </div>
@@ -345,6 +360,8 @@ function renderMath(root) {
     window.renderMathInElement(root, {
       delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
       throwOnError: false,
+      ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'svg'],
+      ignoredClasses: ['no-math'],
     });
   } catch (e) {}
 }
@@ -446,6 +463,15 @@ async function runHeroSequence() {
     await rot.type(live, ROT_PHRASES[i]); await sleep(1800);
     i = (i + 1) % ROT_PHRASES.length;
   }
+}
+
+const heroCopyBtn = $('#heroCopyBtn'), heroCopyLabel = $('#heroCopyLabel');
+if (heroCopyBtn && heroCopyLabel) {
+  heroCopyBtn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText('pip install syclient-sara'); } catch (e) {}
+    heroCopyLabel.textContent = 'copied';
+    setTimeout(() => (heroCopyLabel.textContent = 'copy'), 1400);
+  });
 }
 
 const menuBtn = $('#menuBtn'), mobileMenu = $('#mobileMenu');

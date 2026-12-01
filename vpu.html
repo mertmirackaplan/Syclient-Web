@@ -3,9 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>VPU 2 HYPERION — Syclient Labs</title>
-<meta name="description" content="VPU 2 HYPERION trains 1.1B–3.0B models on a single 8 GB GPU under 5.5 GB VRAM at 30× lower cost than cloud L4." />
+<title>VPU 2 HYPERION — GPU Execution Engine · Syclient Labs</title>
+<meta name="description" content="VPU 2 HYPERION trains 1.1B–3.0B models on a single 8 GB GPU under 5.5 GB VRAM at 30× lower cost than cloud NVIDIA L4." />
+<meta name="theme-color" content="#FFFFFF" />
 <link rel="icon" href="assets/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -48,7 +50,7 @@
 <body class="min-h-screen bg-paper text-ink">
 
 <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b hairline">
-  <nav class="max-w-[1080px] mx-auto px-5 sm:px-6 h-14 flex items-center justify-between gap-4">
+  <nav class="max-w-[1080px] mx-auto px-5 sm:px-6 h-14 flex items-center justify-between gap-4" aria-label="Primary">
     <a href="index.html" class="flex items-center gap-[9px]">
       <img src="assets/logo.png" alt="" width="28" height="13" class="h-[13px] w-auto" />
       <span class="brand-word text-[16px] text-ink2">Syclient <span class="brand-labs">Labs</span></span>
@@ -57,8 +59,9 @@
       <li><a class="navlink active" href="vpu.html">VPU 2</a></li>
       <li><a class="navlink" href="sara.html">Sara / MAG</a></li>
       <li><a class="navlink" href="spu.html">SPU-1 <span class="nav-tag hidden sm:inline">Silicon</span></a></li>
-      <li class="hidden sm:block"><a class="navlink" href="logs.html">Logs</a></li>
-      <li><a class="navlink" href="index.html#contact">Contact</a></li>
+      <li class="hidden sm:block"><a class="navlink" href="logs.html">Research</a></li>
+      <li class="hidden sm:block"><a class="navlink" href="index.html#contact">Contact</a></li>
+      <li><a class="navlink" href="https://github.com/Syclient/sara" target="_blank" rel="noopener">GitHub</a></li>
     </ul>
   </nav>
 </header>
@@ -66,33 +69,33 @@
 <main class="max-w-column mx-auto px-5 sm:px-6">
   <section class="pt-12 sm:pt-16 pb-14">
     <div class="flex items-center justify-between mono text-[10px] uppercase tracking-[.16em] text-slate2">
-      <span>Layer 01 · Execution Engine</span>
+      <span>Layer 01 · GPU Execution &amp; Compression Engine</span>
       <span>VPU 2 HYPERION</span>
     </div>
     <hr class="hairline mt-3 mb-10" />
     <h1 class="font-display font-medium text-[36px] sm:text-[48px] leading-[1.06]">VPU 2 · HYPERION</h1>
-    <p class="mt-4 text-[19px] leading-[1.68] text-slate2 max-w-[620px]">
-      Trains and runs multi-billion-parameter models inside a single 8 GB RTX 3060 under the 5.5 GB Windows WDDM ceiling.
+    <p class="mt-4 text-[19px] leading-[1.68] text-slate2 max-w-[640px]">
+      High-efficiency execution and compression engine that trains and serves multi-billion-parameter models inside a single 8 GB RTX 3060 under the 5.5 GB Windows WDDM ceiling.
     </p>
   </section>
 
-  <!-- Core Mechanisms (3 short items) -->
+  <!-- System-Level Architecture Pillars (IP-Protected) -->
   <section class="pb-14">
     <div class="grid sm:grid-cols-3 gap-6 border-t border-b hairline py-7">
       <div>
         <p class="eyebrow text-cobalt mb-1.5">01 · Weights</p>
-        <p class="font-display font-medium text-[18px]">ECO-INT4 + 2:4 Sparse</p>
-        <p class="mt-1 text-[15.5px] text-slate2">Cuts parameter memory footprint and skips zero multiplications.</p>
+        <p class="font-display font-medium text-[18px]">Sub-4-Bit Sparse Weights</p>
+        <p class="mt-1 text-[15.5px] text-slate2">Structured sparse execution and sub-4-bit weight compression cut parameter memory while skipping zero-valued compute.</p>
       </div>
       <div>
         <p class="eyebrow text-cobalt mb-1.5">02 · Optimizer</p>
-        <p class="font-display font-medium text-[18px]">4-Bit MuonQ</p>
-        <p class="mt-1 text-[15.5px] text-slate2">Compresses optimizer states without sacrificing convergence.</p>
+        <p class="font-display font-medium text-[18px]">Compressed Optimizer States</p>
+        <p class="mt-1 text-[15.5px] text-slate2">Low-bit optimizer state representation preserves full training stability inside a fraction of standard FP32 memory.</p>
       </div>
       <div>
         <p class="eyebrow text-cobalt mb-1.5">03 · Streaming</p>
-        <p class="font-display font-medium text-[18px]">Engram Host DMA</p>
-        <p class="mt-1 text-[15.5px] text-slate2">Schedules weight transfers across PCIe with zero VRAM spikes.</p>
+        <p class="font-display font-medium text-[18px]">Zero-Spike PCIe Streaming</p>
+        <p class="mt-1 text-[15.5px] text-slate2">Deterministic host-to-GPU memory scheduling overlaps transfers with compute to eliminate allocation spikes.</p>
       </div>
     </div>
   </section>
@@ -180,8 +183,13 @@
 </main>
 
 <footer class="border-t hairline">
-  <div class="max-w-column mx-auto px-5 sm:px-6 py-8 flex items-center justify-between mono text-[11px] text-slate2">
+  <div class="max-w-column mx-auto px-5 sm:px-6 py-8 flex flex-wrap items-center justify-between gap-4 mono text-[11px] text-slate2">
     <a href="index.html" class="navlink">← Overview</a>
+    <div class="flex items-center gap-5">
+      <a href="https://github.com/Syclient/sara" target="_blank" rel="noopener" class="navlink">GitHub</a>
+      <a href="https://huggingface.co/Syclient" target="_blank" rel="noopener" class="navlink">HuggingFace</a>
+      <a href="privacy.html" class="navlink">Privacy</a>
+    </div>
     <a href="sara.html" class="navlink text-cobalt">Next: MAG / Sara →</a>
   </div>
 </footer>

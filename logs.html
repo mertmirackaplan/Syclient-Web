@@ -3,12 +3,17 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Research Logs — Syclient Labs</title>
-<meta name="description" content="Technical logs on VPU 2 HYPERION, Sara Connectome O(1) state, and SPU-1 custom AI silicon." />
+<title>Research &amp; Technical Logs — Syclient Labs</title>
+<meta name="description" content="Syclient Technical Report v1.0 and engineering logs on syclient-sara, VPU 2 HYPERION, Sara Connectome O(1) state, and SPU-1 custom AI silicon." />
+<meta name="theme-color" content="#FFFFFF" />
 <link rel="icon" href="assets/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   tailwind.config = {
@@ -28,7 +33,7 @@
   html, body { background: var(--paper); color: var(--ink); font-family: var(--font-body) !important; font-size: 17.5px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
   h1, h2, h3, .font-display, .brand-word, .log-title { font-family: var(--font-title) !important; letter-spacing: -0.015em; color: var(--ink2); }
   .brand-word { font-weight: 600; } .brand-labs { font-weight: 400; color: var(--slate); }
-  .mono, code, .eyebrow, .navlink { font-family: var(--font-code) !important; }
+  .mono, code, .eyebrow, .navlink, .cta-link { font-family: var(--font-code) !important; }
   .tnr-italic { font-style: italic; }
   .hairline { border-color: var(--rule) !important; }
   hr.hairline { border: 0; height: 1px; background: var(--rule); }
@@ -36,6 +41,10 @@
   .inline-code { font-family: var(--font-code) !important; font-size: .8em; background: var(--mist); border: 1px solid var(--rule); padding: .04em .34em; border-radius: 2px; color: var(--ink2); }
   .navlink { color: var(--slate); transition: color .2s; } .navlink:hover, .navlink.active { color: var(--cobalt); }
   .nav-tag { font-size: 9.5px; padding: 1px 5px; margin-left: 3px; border: 1px solid var(--rule); color: var(--cobalt); border-radius: 2px; }
+  .link { color: var(--ink2); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; transition: text-decoration-color .2s, color .2s; }
+  .link:hover { color: var(--cobalt); text-decoration-color: var(--cobalt); }
+  .cta-link { color: var(--cobalt); border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+  .report-card { border: 1px solid var(--rule); border-left: 2.5px solid var(--cobalt); background: var(--mist); padding: 1.5rem 1.6rem; }
   .log-row:hover .log-title { color: var(--cobalt); }
   .reader-body p + p { margin-top: 1rem; }
   .reader-body h3 { font-family: var(--font-title) !important; font-size: 19px; margin-top: 1.6rem; margin-bottom: .5rem; }
@@ -50,7 +59,7 @@
 <body class="min-h-screen bg-paper text-ink">
 
 <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b hairline">
-  <nav class="max-w-[1080px] mx-auto px-5 sm:px-6 h-14 flex items-center justify-between gap-4">
+  <nav class="max-w-[1080px] mx-auto px-5 sm:px-6 h-14 flex items-center justify-between gap-4" aria-label="Primary">
     <a href="index.html" class="flex items-center gap-[9px]">
       <img src="assets/logo.png" alt="" width="28" height="13" class="h-[13px] w-auto" />
       <span class="brand-word text-[16px] text-ink2">Syclient <span class="brand-labs">Labs</span></span>
@@ -59,8 +68,9 @@
       <li><a class="navlink" href="vpu.html">VPU 2</a></li>
       <li><a class="navlink" href="sara.html">Sara / MAG</a></li>
       <li><a class="navlink" href="spu.html">SPU-1 <span class="nav-tag hidden sm:inline">Silicon</span></a></li>
-      <li><a class="navlink active" href="logs.html">Logs</a></li>
-      <li><a class="navlink" href="index.html#contact">Contact</a></li>
+      <li><a class="navlink active" href="logs.html">Research</a></li>
+      <li class="hidden sm:block"><a class="navlink" href="index.html#contact">Contact</a></li>
+      <li><a class="navlink" href="https://github.com/Syclient/sara" target="_blank" rel="noopener">GitHub</a></li>
     </ul>
   </nav>
 </header>
@@ -68,18 +78,43 @@
 <main class="max-w-column mx-auto px-5 sm:px-6">
   <section class="pt-12 sm:pt-16 pb-20">
     <div class="flex items-center justify-between mono text-[10px] uppercase tracking-[.16em] text-slate2">
-      <span>Technical Notes</span>
-      <span>03 Entries</span>
+      <span>Publications &amp; Engineering Notes</span>
+      <span>04 Entries</span>
     </div>
     <hr class="hairline mt-3 mb-10" />
-    <h1 class="font-display font-medium text-[36px] sm:text-[48px] leading-[1.06] mb-10">Research Logs</h1>
+    <h1 class="font-display font-medium text-[36px] sm:text-[48px] leading-[1.06] mb-10">Research &amp; Technical Logs</h1>
+
+    <!-- Featured Technical Report -->
+    <article class="report-card mb-12" data-math>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <p class="eyebrow text-cobalt">Syclient Technical Report · v1.0</p>
+        <span class="mono text-[10.5px] text-slate2">System Architecture Monograph</span>
+      </div>
+      <h2 class="font-display font-medium text-[22px] sm:text-[26px] leading-[1.2] text-ink2">
+        Invariant $O(1)$ Neural Execution and HBM-Free Decoupled Silicon Co-Design
+      </h2>
+      <p class="mt-3 text-[16.5px] leading-[1.68] text-ink/90">
+        We present a vertical co-design methodology that eliminates the linear KV-cache memory wall in autoregressive sequence models. By coupling a fixed-size recurrent state (<span class="inline-code">9.25 MiB</span> invariant footprint) with sub-4-bit sparse GPU execution and a Decoupled Access–Execute (DAE) silicon memory hierarchy, our stack sustains unbounded contexts on commodity 8&nbsp;GB GPUs today and removes HBM and CoWoS from custom inference and training accelerators.
+      </p>
+      <div class="mt-4 bg-paper border hairline px-4 py-3 mono text-[11.5px] text-ink2 flex flex-wrap gap-x-8 gap-y-2">
+        <span>Standard Transformer: $M_{\text{KV}}(N) = O(N) \to 12.0\,\text{GiB}$ at $128\text{K}$</span>
+        <span class="text-cobalt">Sara Connectome: $M_{\text{state}}(N) = O(1) = 9.25\,\text{MiB}$</span>
+      </div>
+      <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 mono text-[12px]">
+        <a href="TECHNICAL_REPORT.pdf" class="cta-link">Download TECHNICAL_REPORT.pdf →</a>
+        <a href="https://github.com/Syclient/sara" target="_blank" rel="noopener" class="link text-slate2">GitHub: Syclient/sara →</a>
+        <a href="https://pypi.org/project/syclient-sara/" target="_blank" rel="noopener" class="link text-slate2">PyPI: syclient-sara →</a>
+      </div>
+    </article>
+
+    <p class="eyebrow mb-3">Engineering Logs</p>
     <ul id="logList" class="border-t hairline"></ul>
   </section>
 </main>
 
 <div id="reader" class="fixed inset-0 z-50" aria-hidden="true">
   <div class="scrim absolute inset-0" data-close></div>
-  <article class="panel absolute inset-y-0 right-0 w-full sm:w-[640px] border-l hairline overflow-y-auto">
+  <article class="panel absolute inset-y-0 right-0 w-full sm:w-[640px] border-l hairline overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
     <div class="sticky top-0 z-10 bg-white/95 border-b hairline px-6 sm:px-8 h-12 flex items-center justify-between">
       <span class="mono text-[11px] text-slate2" id="readerMeta"></span>
       <button type="button" class="mono text-[11px] text-slate2 hover:text-cobalt" data-close>close ✕</button>
@@ -93,31 +128,55 @@
 </div>
 
 <footer class="border-t hairline">
-  <div class="max-w-column mx-auto px-5 sm:px-6 py-8 flex items-center justify-between mono text-[11px] text-slate2">
+  <div class="max-w-column mx-auto px-5 sm:px-6 py-8 flex flex-wrap items-center justify-between gap-4 mono text-[11px] text-slate2">
     <a href="spu.html" class="navlink">← SPU-1 Silicon</a>
+    <div class="flex items-center gap-5">
+      <a href="https://github.com/Syclient/sara" target="_blank" rel="noopener" class="navlink">GitHub</a>
+      <a href="https://huggingface.co/Syclient" target="_blank" rel="noopener" class="navlink">HuggingFace</a>
+      <a href="privacy.html" class="navlink">Privacy</a>
+    </div>
     <a href="index.html" class="navlink text-cobalt">Overview →</a>
   </div>
 </footer>
 
 <script>
 (function () {
+  function renderMath(root) {
+    if (!root || typeof window.renderMathInElement !== 'function') return;
+    try {
+      window.renderMathInElement(root, {
+        delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+        throwOnError: false,
+        ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'svg'],
+        ignoredClasses: ['no-math'],
+      });
+    } catch (e) {}
+  }
+
   const LOGS = [
+    {
+      date: '2026.12', tag: 'Open-Source Release', read: '3 min',
+      title: 'Release: syclient-sara v0.1.0 Open-Source Runtime on PyPI & GitHub',
+      body: `<p>Today we are opening <span class="inline-code">syclient-sara v0.1.0</span> on <a class="link" href="https://pypi.org/project/syclient-sara/" target="_blank" rel="noopener">PyPI</a> and <a class="link" href="https://github.com/Syclient/sara" target="_blank" rel="noopener">GitHub (Syclient/sara)</a>. Any engineer with a consumer GPU can install the runtime and reproduce our invariant $O(1)$ memory claims in under 30 seconds.</p>
+             <h3>Included in v0.1.0</h3>
+             <p>The release ships the <span class="inline-code">sara</span> Python module, the <span class="inline-code">sara-bench</span> CLI for verifying <span class="inline-code">9.25 MiB</span> state invariance across long contexts, and 1-line model patching hooks compatible with HuggingFace weights hosted at <a class="link" href="https://huggingface.co/Syclient" target="_blank" rel="noopener">huggingface.co/Syclient</a>.</p>`
+    },
     {
       date: '2026.11', tag: 'VPU 2 HYPERION', read: '3 min',
       title: 'Training 1.1B–3.0B Models Under 5.5 GB VRAM at 30× Lower Cost',
-      body: `<p><strong class="font-bold">VPU 2 HYPERION</strong> combines <span class="inline-code">ECO-INT4</span> weights, <span class="inline-code">2:4</span> sparsity, 4-bit <span class="inline-code">MuonQ</span> states, and <span class="inline-code">Engram</span> DMA to train multi-billion-parameter models inside a single 8 GB RTX 3060.</p>
+      body: `<p><strong class="font-bold">VPU 2 HYPERION</strong> combines sub-4-bit sparse weight compression, compressed optimizer states, and deterministic zero-spike PCIe streaming to train multi-billion-parameter models inside a single 8 GB RTX 3060 under the 5.5 GB Windows WDDM ceiling.</p>
              <h3>Measured Results</h3>
-             <p><span class="inline-code">VPU2-1.1B</span> runs at <span class="inline-code">8,154.5 tok/s</span> in <span class="inline-code">4,966 MB</span> VRAM; <span class="inline-code">VPU2-3.0B</span> runs at <span class="inline-code">7,076.2 tok/s</span> in <span class="inline-code">5,400 MB</span>. At 1B scale against a 24 GB cloud NVIDIA L4 ($27.27/1B tokens), RTX 3060 + VPU 2 reaches <span class="inline-code">19,762.3 tok/s</span> at <span class="inline-code">$0.91/1B</span> tokens.</p>`
+             <p class="no-math"><span class="inline-code">VPU2-1.1B</span> runs at <span class="inline-code">8,154.5 tok/s</span> in <span class="inline-code">4,966 MB</span> VRAM; <span class="inline-code">VPU2-3.0B</span> runs at <span class="inline-code">7,076.2 tok/s</span> in <span class="inline-code">5,400 MB</span>. At 1B scale against a 24 GB cloud NVIDIA L4 ($27.27/1B tokens), RTX 3060 + VPU 2 reaches <span class="inline-code">19,762.3 tok/s</span> in <span class="inline-code">2,984 MB</span> VRAM at <span class="inline-code">$0.91/1B</span> tokens.</p>`
     },
     {
       date: '2026.11', tag: 'Sara Connectome', read: '3 min',
       title: '9.25 MiB Invariant State Across Unbounded Contexts',
-      body: `<p>Standard Transformer KV-caches grow linearly with sequence length, exhausting 8 GB GPUs past 64K tokens. <strong class="font-bold">Sara Connectome</strong> (351.45M parameters) replaces the KV-cache with a fixed <span class="inline-code">9.25 MiB</span> recurrent state and <span class="inline-code">0.00 MiB</span> context drift.</p>`
+      body: `<p>Standard Transformer KV-caches grow linearly as $O(N)$ with sequence length, exhausting 8 GB GPUs past 64K tokens. <strong class="font-bold">Sara Connectome</strong> (351.45M parameters) replaces the growing KV-cache with a fixed <span class="inline-code">9.25 MiB</span> $O(1)$ recurrent state and <span class="inline-code">0.00 MiB</span> context drift.</p>`
     },
     {
       date: '2026.11', tag: 'SPU-1 Silicon', read: '3 min',
       title: 'Decoupled Access–Execute AI Silicon Without HBM or CoWoS',
-      body: `<p><strong class="font-bold">SPU-1</strong> lowers VPU 2's sparse datapath and ReWY state engine into 28nm silicon (<span class="inline-code">22 mm²</span>, <span class="inline-code">5.17 W</span>). The entire Sara state resides in <span class="inline-code">16–32 MB</span> on-die SRAM, fed by commodity LPDDR5X and Engram NVMe DMA.</p>`
+      body: `<p><strong class="font-bold">SPU-1</strong> lowers VPU 2's structured sparse datapath and Dedicated $O(1)$ State Engine into 28nm custom silicon (<span class="inline-code">22 mm²</span>, <span class="inline-code">5.17 W</span> target). The entire Sara state resides in <span class="inline-code">16–32 MB</span> on-die SRAM, fed by compressed weight streaming over commodity LPDDR5X and deterministic Host-to-SRAM DMA—currently in active FPGA bring-up on the Sipeed Tang Nano 20K.</p>`
     }
   ];
 
@@ -138,7 +197,9 @@
     document.getElementById('readerMeta').textContent = `log 0${i + 1} / 0${LOGS.length}`;
     document.getElementById('readerTag').textContent = `${l.date} — ${l.tag}`;
     document.getElementById('readerTitle').textContent = l.title;
-    document.getElementById('readerBody').innerHTML = l.body;
+    const body = document.getElementById('readerBody');
+    body.innerHTML = l.body;
+    renderMath(body);
     reader.classList.add('open');
     reader.setAttribute('aria-hidden', 'false');
   }
@@ -149,6 +210,8 @@
   list.addEventListener('click', e => { const b = e.target.closest('[data-log]'); if (b) openLog(+b.dataset.log); });
   reader.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeLog));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLog(); });
+
+  document.addEventListener('DOMContentLoaded', () => renderMath(document.body));
 })();
 </script>
 </body>

@@ -3,9 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>MAG &amp; Sara Connectome — Syclient Labs</title>
-<meta name="description" content="Constant-memory O(1) artificial brain architecture with 9.25 MiB invariant state and 1-line open-weight patching." />
+<title>MAG &amp; Sara Connectome — Open O(1) Runtime · Syclient Labs</title>
+<meta name="description" content="Open-source syclient-sara runtime and MAG / Sara Connectome: verifiable 9.25 MiB invariant O(1) state, sara-bench CLI, and 1-line open-weight patching." />
+<meta name="theme-color" content="#FFFFFF" />
 <link rel="icon" href="assets/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -31,13 +33,15 @@
   html, body { background: var(--paper); color: var(--ink); font-family: var(--font-body) !important; font-size: 17.5px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
   h1, h2, h3, .font-display, .brand-word { font-family: var(--font-title) !important; letter-spacing: -0.015em; color: var(--ink2); }
   .brand-word { font-weight: 600; } .brand-labs { font-weight: 400; color: var(--slate); }
-  .mono, code, .eyebrow, .navlink, .seg-btn, .copy-btn { font-family: var(--font-code) !important; }
+  .mono, code, pre, .eyebrow, .navlink, .seg-btn, .copy-btn { font-family: var(--font-code) !important; }
   .hairline { border-color: var(--rule) !important; }
   hr.hairline { border: 0; height: 1px; background: var(--rule); }
   .eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--slate); }
   .inline-code { font-family: var(--font-code) !important; font-size: .8em; background: var(--mist); border: 1px solid var(--rule); padding: .04em .34em; border-radius: 2px; color: var(--ink2); }
   .navlink { color: var(--slate); transition: color .2s; } .navlink:hover, .navlink.active { color: var(--cobalt); }
   .nav-tag { font-size: 9.5px; padding: 1px 5px; margin-left: 3px; border: 1px solid var(--rule); color: var(--cobalt); border-radius: 2px; }
+  .link { color: var(--ink2); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; transition: text-decoration-color .2s, color .2s; }
+  .link:hover { color: var(--cobalt); text-decoration-color: var(--cobalt); }
   .seg-btn { font-size: 11px; line-height: 1; padding: 6px 12px; border: 1px solid var(--rule); color: var(--slate); background: var(--paper); }
   .seg-btn + .seg-btn { margin-left: -1px; }
   .seg-btn[aria-pressed="true"] { background: var(--ink2); border-color: var(--ink2); color: var(--paper); }
@@ -49,7 +53,7 @@
 <body class="min-h-screen bg-paper text-ink">
 
 <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b hairline">
-  <nav class="max-w-[1080px] mx-auto px-5 sm:px-6 h-14 flex items-center justify-between gap-4">
+  <nav class="max-w-[1080px] mx-auto px-5 sm:px-6 h-14 flex items-center justify-between gap-4" aria-label="Primary">
     <a href="index.html" class="flex items-center gap-[9px]">
       <img src="assets/logo.png" alt="" width="28" height="13" class="h-[13px] w-auto" />
       <span class="brand-word text-[16px] text-ink2">Syclient <span class="brand-labs">Labs</span></span>
@@ -58,8 +62,9 @@
       <li><a class="navlink" href="vpu.html">VPU 2</a></li>
       <li><a class="navlink active" href="sara.html">Sara / MAG</a></li>
       <li><a class="navlink" href="spu.html">SPU-1 <span class="nav-tag hidden sm:inline">Silicon</span></a></li>
-      <li class="hidden sm:block"><a class="navlink" href="logs.html">Logs</a></li>
-      <li><a class="navlink" href="index.html#contact">Contact</a></li>
+      <li class="hidden sm:block"><a class="navlink" href="logs.html">Research</a></li>
+      <li class="hidden sm:block"><a class="navlink" href="index.html#contact">Contact</a></li>
+      <li><a class="navlink" href="https://github.com/Syclient/sara" target="_blank" rel="noopener">GitHub</a></li>
     </ul>
   </nav>
 </header>
@@ -67,17 +72,48 @@
 <main class="max-w-column mx-auto px-5 sm:px-6">
   <section class="pt-12 sm:pt-16 pb-12">
     <div class="flex items-center justify-between mono text-[10px] uppercase tracking-[.16em] text-slate2">
-      <span>Layer 02 · Neural Architecture</span>
-      <span>O(1) State</span>
+      <span>Layer 02 · Open Runtime &amp; Foundation Models</span>
+      <span>Verifiable O(1) State</span>
     </div>
     <hr class="hairline mt-3 mb-10" />
     <h1 class="font-display font-medium text-[36px] sm:text-[48px] leading-[1.06]">MAG / Sara Connectome</h1>
-    <p class="mt-4 text-[19px] leading-[1.68] text-slate2 max-w-[620px]" data-math>
-      Replaces growing Transformer KV-caches with a fixed <span class="inline-code">9.25 MiB</span> $O(1)$ recurrent state—scaling to unbounded contexts on 8 GB GPUs.
+    <p class="mt-4 text-[19px] leading-[1.68] text-slate2 max-w-[640px]" data-math>
+      Open-source developer runtime (<span class="inline-code">syclient-sara</span>) and reference foundation models that replace linear $O(N)$ Transformer KV-caches with a verifiable <span class="inline-code">9.25 MiB</span> invariant $O(1)$ state—scaling to unbounded contexts on 8 GB GPUs.
     </p>
-    <div class="mt-5 flex items-center gap-3">
-      <code class="inline-code text-[12.5px]">pip install syclient-sara</code>
-      <button type="button" id="copyBtn" class="copy-btn mono text-[11px] text-slate2 hover:text-cobalt">copy</button>
+    <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+      <div class="flex items-center gap-2.5">
+        <code class="inline-code text-[12.5px]">pip install syclient-sara</code>
+        <button type="button" id="copyBtn" class="copy-btn mono text-[11px] text-slate2 hover:text-cobalt">copy</button>
+      </div>
+      <a href="https://github.com/Syclient/sara" target="_blank" rel="noopener" class="mono text-[11.5px] link">GitHub: Syclient/sara →</a>
+      <a href="https://pypi.org/project/syclient-sara/" target="_blank" rel="noopener" class="mono text-[11.5px] link">PyPI →</a>
+      <a href="https://huggingface.co/Syclient" target="_blank" rel="noopener" class="mono text-[11.5px] link">Weights →</a>
+    </div>
+  </section>
+
+  <!-- 30-Second Verification -->
+  <section class="pb-14">
+    <div class="flex items-baseline justify-between gap-4 mb-3">
+      <p class="eyebrow text-cobalt">30-Second Verification</p>
+      <span class="mono text-[10.5px] text-slate2">CLI &amp; Python API · Open Source</span>
+    </div>
+    <div class="bg-mist border hairline p-5 sm:p-6 font-mono text-[12px] leading-[1.7] text-ink2 overflow-x-auto">
+      <div class="flex items-center justify-between gap-4 pb-3 mb-3 border-b hairline text-[10.5px] text-slate2 uppercase tracking-[.1em]">
+        <span>1 · Install &amp; verify 9.25 MiB O(1) invariance</span>
+        <button type="button" id="copyVerifyBtn" class="copy-btn text-cobalt hover:underline">copy snippet</button>
+      </div>
+<pre class="m-0"><code><span class="text-slate2"># Install from PyPI and run the hardware memory-invariance benchmark</span>
+pip install syclient-sara
+sara-bench --context 128k --verify-invariance
+
+<span class="text-slate2"># Minimal Python integration</span>
+from sara import SaraConfig, SaraModel
+model = SaraModel(SaraConfig(d_model=1024, n_layers=24)).cuda()
+logits, state = model(input_ids, state=None)  <span class="text-slate2"># fixed 9.25 MiB O(1) state</span></code></pre>
+      <div class="mt-4 pt-3 border-t hairline flex flex-wrap gap-x-6 gap-y-1.5 text-[11px] text-slate2">
+        <span>Source: <a class="link" href="https://github.com/Syclient/sara" target="_blank" rel="noopener">github.com/Syclient/sara</a></span>
+        <span>Package: <a class="link" href="https://pypi.org/project/syclient-sara/" target="_blank" rel="noopener">pypi.org/project/syclient-sara</a></span>
+      </div>
     </div>
   </section>
 
@@ -131,7 +167,7 @@
       <div>
         <p class="eyebrow text-cobalt mb-1.5">02 · Compute</p>
         <p class="font-display font-medium text-[18px]">Adaptive Thinking</p>
-        <p class="mt-1 text-[15.5px] text-slate2">Routine tokens take 1 reflex step; hard tokens trigger 1–8 verification steps.</p>
+        <p class="mt-1 text-[15.5px] text-slate2">Routine tokens take 1 reflex step; hard tokens trigger 1–8 internal verification steps.</p>
       </div>
       <div>
         <p class="eyebrow text-cobalt mb-1.5">03 · Compatibility</p>
@@ -143,8 +179,13 @@
 </main>
 
 <footer class="border-t hairline">
-  <div class="max-w-column mx-auto px-5 sm:px-6 py-8 flex items-center justify-between mono text-[11px] text-slate2">
+  <div class="max-w-column mx-auto px-5 sm:px-6 py-8 flex flex-wrap items-center justify-between gap-4 mono text-[11px] text-slate2">
     <a href="vpu.html" class="navlink">← VPU 2</a>
+    <div class="flex items-center gap-5">
+      <a href="https://github.com/Syclient/sara" target="_blank" rel="noopener" class="navlink">GitHub</a>
+      <a href="https://huggingface.co/Syclient" target="_blank" rel="noopener" class="navlink">HuggingFace</a>
+      <a href="privacy.html" class="navlink">Privacy</a>
+    </div>
     <a href="spu.html" class="navlink text-cobalt">Next: SPU-1 Silicon →</a>
   </div>
 </footer>
@@ -152,12 +193,22 @@
 <script>
 (function () {
   if (typeof window.renderMathInElement === 'function') {
-    window.renderMathInElement(document.body, { delimiters: [{ left: '$', right: '$', display: false }], throwOnError: false });
+    window.renderMathInElement(document.body, {
+      delimiters: [{ left: '$', right: '$', display: false }],
+      throwOnError: false,
+      ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'svg'],
+    });
   }
   const copyBtn = document.getElementById('copyBtn');
   copyBtn.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText('pip install syclient-sara'); } catch (e) {}
     copyBtn.textContent = 'copied'; setTimeout(() => copyBtn.textContent = 'copy', 1200);
+  });
+  const copyVerifyBtn = document.getElementById('copyVerifyBtn');
+  copyVerifyBtn.addEventListener('click', async () => {
+    const snippet = "pip install syclient-sara\nsara-bench --context 128k --verify-invariance";
+    try { await navigator.clipboard.writeText(snippet); } catch (e) {}
+    copyVerifyBtn.textContent = 'copied'; setTimeout(() => copyVerifyBtn.textContent = 'copy snippet', 1200);
   });
 
   const GiB = 1024 ** 3, MiB = 1024 ** 2;

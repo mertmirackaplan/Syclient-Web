@@ -4,11 +4,16 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>SPU-1 Custom AI Silicon — Syclient Labs</title>
-<meta name="description" content="SPU-1: Decoupled Access–Execute custom AI silicon built around commodity memory without HBM or CoWoS." />
+<meta name="description" content="SPU-1: Controlled Decoupled Access–Execute custom AI silicon with a dedicated O(1) state engine and HBM-free commodity memory hierarchy." />
+<meta name="theme-color" content="#FFFFFF" />
 <link rel="icon" href="assets/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   tailwind.config = {
@@ -60,7 +65,7 @@
 <body class="min-h-screen bg-paper text-ink">
 
 <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b hairline">
-  <nav class="max-w-[1080px] mx-auto px-5 sm:px-6 h-14 flex items-center justify-between gap-4">
+  <nav class="max-w-[1080px] mx-auto px-5 sm:px-6 h-14 flex items-center justify-between gap-4" aria-label="Primary">
     <a href="index.html" class="flex items-center gap-[9px]">
       <img src="assets/logo.png" alt="" width="28" height="13" class="h-[13px] w-auto" />
       <span class="brand-word text-[16px] text-ink2">Syclient <span class="brand-labs">Labs</span></span>
@@ -69,8 +74,9 @@
       <li><a class="navlink" href="vpu.html">VPU 2</a></li>
       <li><a class="navlink" href="sara.html">Sara / MAG</a></li>
       <li><a class="navlink active" href="spu.html">SPU-1 <span class="nav-tag hidden sm:inline">Silicon</span></a></li>
-      <li class="hidden sm:block"><a class="navlink" href="logs.html">Logs</a></li>
-      <li><a class="navlink" href="index.html#contact">Contact</a></li>
+      <li class="hidden sm:block"><a class="navlink" href="logs.html">Research</a></li>
+      <li class="hidden sm:block"><a class="navlink" href="index.html#contact">Contact</a></li>
+      <li><a class="navlink" href="https://github.com/Syclient/sara" target="_blank" rel="noopener">GitHub</a></li>
     </ul>
   </nav>
 </header>
@@ -78,13 +84,13 @@
 <main class="max-w-column mx-auto px-5 sm:px-6">
   <section class="pt-12 sm:pt-16 pb-10">
     <div class="flex items-center justify-between mono text-[10px] uppercase tracking-[.16em] text-slate2">
-      <span>Layer 03 · Physical AI Chip</span>
+      <span>Layer 03 · Controlled Silicon Architecture</span>
       <span>28nm Target</span>
     </div>
     <hr class="hairline mt-3 mb-10" />
     <h1 class="font-display font-medium text-[36px] sm:text-[48px] leading-[1.06]">SPU-1 Processor</h1>
-    <p class="mt-4 text-[19px] leading-[1.68] text-slate2 max-w-[620px]">
-      A Decoupled Access–Execute (DAE) processor lowering VPU 2's sparse datapath and ReWY state engine into silicon—without HBM or CoWoS.
+    <p class="mt-4 text-[19px] leading-[1.68] text-slate2 max-w-[640px]" data-math>
+      A Decoupled Access–Execute (DAE) processor lowering VPU 2's sparse execution datapath and Dedicated $O(1)$ State Engine into ultra-low-power silicon—without HBM or CoWoS packaging.
     </p>
   </section>
 
@@ -115,53 +121,131 @@
     </dl>
   </section>
 
+  <!-- System Block Diagram -->
+  <section class="pb-14">
+    <div class="flex items-baseline justify-between gap-4 mb-3">
+      <p class="eyebrow">02 · Decoupled Access–Execute System Block Diagram</p>
+      <span class="mono text-[10px] text-slate2">High-Level Dataflow</span>
+    </div>
+    <div class="border hairline bg-mist/60 p-4 sm:p-5 overflow-x-auto">
+      <svg viewBox="0 0 700 185" class="w-full h-auto min-w-[540px] block" role="img" aria-label="SPU-1 Decoupled Access-Execute system block diagram showing Host NVMe/DRAM feeding LPDDR5X and On-Die SRAM coupled bidirectionally to the Sparse Compute and O(1) State Core">
+        <defs>
+          <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#555550" stroke-width="1.5" stroke-linecap="square" />
+          </marker>
+          <marker id="arr-cob" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#1E3A8A" stroke-width="1.6" stroke-linecap="square" />
+          </marker>
+        </defs>
+
+        <!-- Off-chip vs On-die boundary -->
+        <rect x="336" y="14" width="350" height="156" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1" stroke-dasharray="4 3" />
+        <text x="346" y="30" font-family="JetBrains Mono, monospace" font-size="9" fill="#1E3A8A" letter-spacing="1.2">SPU-1 SILICON DIE (28NM · NO HBM / NO COWOS)</text>
+
+        <!-- Block 1: Host NVMe / DRAM -->
+        <rect x="12" y="54" width="124" height="78" fill="#FFFFFF" stroke="#E6E6E2" stroke-width="1.2" />
+        <text x="22" y="74" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#555550" letter-spacing="0.8">TIER 3 · HOST</text>
+        <text x="22" y="94" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600" fill="#141413">Host NVMe /</text>
+        <text x="22" y="110" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600" fill="#141413">DRAM</text>
+
+        <!-- Arrow 1 -> 2 -->
+        <line x1="136" y1="93" x2="174" y2="93" stroke="#555550" stroke-width="1.2" marker-end="url(#arr-ink)" />
+        <text x="155" y="84" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#555550">DMA</text>
+
+        <!-- Block 2: LPDDR5X -->
+        <rect x="178" y="54" width="132" height="78" fill="#FFFFFF" stroke="#141413" stroke-width="1.2" />
+        <text x="188" y="74" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#555550" letter-spacing="0.8">TIER 2 · BOARD</text>
+        <text x="188" y="94" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600" fill="#141413">Commodity</text>
+        <text x="188" y="110" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600" fill="#141413">LPDDR5X</text>
+
+        <!-- Arrow 2 -> 3 -->
+        <line x1="310" y1="93" x2="348" y2="93" stroke="#1E3A8A" stroke-width="1.35" marker-end="url(#arr-cob)" />
+        <text x="329" y="84" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#1E3A8A">stream</text>
+
+        <!-- Block 3: On-Die SRAM -->
+        <rect x="352" y="54" width="138" height="78" fill="#F7F8FA" stroke="#1E3A8A" stroke-width="1.35" />
+        <text x="362" y="74" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#1E3A8A" letter-spacing="0.8">TIER 1 · ON-DIE</text>
+        <text x="362" y="94" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600" fill="#141413">On-Die SRAM</text>
+        <text x="362" y="112" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#1E3A8A">16–32 MB · O(1)</text>
+
+        <!-- Bidirectional Arrow 3 <-> 4 -->
+        <line x1="494" y1="93" x2="532" y2="93" stroke="#1E3A8A" stroke-width="1.4" marker-start="url(#arr-cob)" marker-end="url(#arr-cob)" />
+        <text x="513" y="83" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#1E3A8A">0 spill</text>
+
+        <!-- Block 4: Sparse Compute & O(1) State Core -->
+        <rect x="536" y="54" width="138" height="78" fill="#FFFFFF" stroke="#141413" stroke-width="1.4" />
+        <text x="546" y="74" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#555550" letter-spacing="0.8">EXECUTE CORE</text>
+        <text x="546" y="94" font-family="Space Grotesk, sans-serif" font-size="12.5" font-weight="600" fill="#141413">Sparse Compute &amp;</text>
+        <text x="546" y="111" font-family="Space Grotesk, sans-serif" font-size="12.5" font-weight="600" fill="#1E3A8A">O(1) State Core</text>
+
+        <!-- Bottom annotation -->
+        <text x="12" y="156" font-family="JetBrains Mono, monospace" font-size="9" fill="#555550">Deterministic Host-to-SRAM prefetch hides commodity memory latency</text>
+      </svg>
+    </div>
+  </section>
+
   <!-- 3-Tier Memory -->
   <section class="pb-14">
-    <p class="eyebrow mb-3">02 · Three-Tier Commodity Memory</p>
-    <div class="border-t hairline">
+    <p class="eyebrow mb-3">03 · Three-Tier Commodity Memory</p>
+    <div class="border-t hairline" data-math>
       <div class="tier">
         <span class="tier-k mono">Tier 1</span>
-        <div><strong class="font-display font-medium">On-die SRAM (16–32 MB)</strong> — Holds 100% of the Sara O(1) state (<span class="inline-code">0.0 MB/tok</span> spill).</div>
+        <div><strong class="font-display font-medium">On-die SRAM (16–32 MB)</strong> — Holds 100% of the Sara $O(1)$ state (<span class="inline-code">0.0 MB/tok</span> off-chip spill).</div>
       </div>
       <div class="tier">
         <span class="tier-k mono">Tier 2</span>
-        <div><strong class="font-display font-medium">Commodity LPDDR5X</strong> — Streams <span class="inline-code">ECO-INT4</span> weights without HBM stacks.</div>
+        <div><strong class="font-display font-medium">Commodity LPDDR5X</strong> — Compressed Weight Streaming from off-the-shelf mobile DRAM without HBM stacks.</div>
       </div>
       <div class="tier">
         <span class="tier-k mono">Tier 3</span>
-        <div><strong class="font-display font-medium">Host DRAM / NVMe</strong> — Deterministic <span class="inline-code">Engram</span> DMA scheduled ahead of compute.</div>
+        <div><strong class="font-display font-medium">Host DRAM / NVMe</strong> — Deterministic Host DMA scheduled ahead of compute execution.</div>
       </div>
     </div>
   </section>
 
   <!-- Roadmap -->
   <section class="pb-20">
-    <p class="eyebrow mb-4">03 · Silicon Roadmap</p>
-    <div class="grid sm:grid-cols-3 gap-6 border-t hairline pt-6">
+    <p class="eyebrow mb-4">04 · Silicon Roadmap</p>
+    <div class="grid sm:grid-cols-3 gap-6 border-t hairline pt-6" data-math>
       <div>
-        <span class="mono text-[10.5px] text-cobalt">01 · FPGA</span>
-        <p class="font-display font-medium text-[18px] mt-1">Tang Nano 20K</p>
-        <p class="mt-1 text-[15.5px] text-slate2">RTL bring-up of the DAE datapath and ReWY engine.</p>
+        <span class="mono text-[10.5px] text-cobalt">01 · FPGA (Active)</span>
+        <p class="font-display font-medium text-[18px] mt-1">Sipeed Tang Nano 20K</p>
+        <p class="mt-1 text-[15.5px] text-slate2">Physical hardware bring-up and live $O(1)$ state verification of the DAE datapath and Dedicated $O(1)$ State Engine on the Tang Nano 20K board.</p>
       </div>
       <div>
         <span class="mono text-[10.5px] text-cobalt">02 · Open Shuttle</span>
         <p class="font-display font-medium text-[18px] mt-1">Tiny Tapeout 130nm</p>
-        <p class="mt-1 text-[15.5px] text-slate2">First physical silicon of the state-engine core.</p>
+        <p class="mt-1 text-[15.5px] text-slate2">First physical silicon validation of the dedicated state-engine core on an open multi-project shuttle.</p>
       </div>
       <div>
         <span class="mono text-[10.5px] text-cobalt">03 · ASIC</span>
         <p class="font-display font-medium text-[18px] mt-1">28nm MPW</p>
-        <p class="mt-1 text-[15.5px] text-slate2">Full SPU-1 Pro multi-project wafer tape-out.</p>
+        <p class="mt-1 text-[15.5px] text-slate2">Full SPU-1 Pro multi-project wafer tape-out targeting 22 mm² and 5.17 W board power.</p>
       </div>
     </div>
   </section>
 </main>
 
 <footer class="border-t hairline">
-  <div class="max-w-column mx-auto px-5 sm:px-6 py-8 flex items-center justify-between mono text-[11px] text-slate2">
+  <div class="max-w-column mx-auto px-5 sm:px-6 py-8 flex flex-wrap items-center justify-between gap-4 mono text-[11px] text-slate2">
     <a href="sara.html" class="navlink">← Sara / MAG</a>
-    <a href="logs.html" class="navlink text-cobalt">Next: Research Logs →</a>
+    <div class="flex items-center gap-5">
+      <a href="https://github.com/Syclient/sara" target="_blank" rel="noopener" class="navlink">GitHub</a>
+      <a href="https://huggingface.co/Syclient" target="_blank" rel="noopener" class="navlink">HuggingFace</a>
+      <a href="privacy.html" class="navlink">Privacy</a>
+    </div>
+    <a href="logs.html" class="navlink text-cobalt">Next: Research →</a>
   </div>
 </footer>
+
+<script>
+  if (typeof window.renderMathInElement === 'function') {
+    window.renderMathInElement(document.body, {
+      delimiters: [{ left: '$', right: '$', display: false }],
+      throwOnError: false,
+      ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'svg'],
+    });
+  }
+</script>
 </body>
 </html>
