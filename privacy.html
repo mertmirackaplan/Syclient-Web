@@ -1,119 +1,54 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Privacy Policy — Syclient Labs</title>
-<meta name="description" content="Privacy policy for Syclient Labs: zero tracking cookies, direct correspondence handling, and open-source software disclosures." />
-<meta name="theme-color" content="#FFFFFF" />
-<link rel="icon" href="assets/favicon.ico" sizes="any" />
-<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        colors: { paper: '#FFFFFF', mist: '#F7F8FA', ink: '#141413', ink2: '#0E0E0E', slate2: '#555550', rule: '#E6E6E2', cobalt: '#1E3A8A' },
-        fontFamily: { display: ['"Next Sphere"', '"Space Grotesk"', 'sans-serif'], serif: ['"Times New Roman"', 'Times', 'Georgia', 'serif'], mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'] },
-        maxWidth: { column: '760px' },
-      },
-    },
-  };
-</script>
-<style>
-  @font-face { font-family: 'Next Sphere'; src: local('Next Sphere'), url('assets/fonts/NextSphere-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-  @font-face { font-family: 'Next Sphere'; src: local('Next Sphere Medium'), url('assets/fonts/NextSphere-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
-  :root { --font-title: 'Next Sphere', 'Space Grotesk', sans-serif; --font-body: 'Times New Roman', Times, Georgia, serif; --font-code: 'JetBrains Mono', ui-monospace, monospace; --paper: #FFFFFF; --mist: #F7F8FA; --ink: #141413; --ink2: #0E0E0E; --slate: #555550; --rule: #E6E6E2; --cobalt: #1E3A8A; }
-  html, body { background: var(--paper); color: var(--ink); font-family: var(--font-body) !important; font-size: 17.5px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
-  h1, h2, h3, .font-display, .brand-word { font-family: var(--font-title) !important; letter-spacing: -0.015em; color: var(--ink2); }
-  .brand-word { font-weight: 600; } .brand-labs { font-weight: 400; color: var(--slate); }
-  .mono, code, .eyebrow, .navlink { font-family: var(--font-code) !important; }
-  .hairline { border-color: var(--rule) !important; }
-  hr.hairline { border: 0; height: 1px; background: var(--rule); }
-  .eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--slate); }
-  .inline-code { font-family: var(--font-code) !important; font-size: .8em; background: var(--mist); border: 1px solid var(--rule); padding: .04em .34em; border-radius: 2px; color: var(--ink2); }
-  .navlink { color: var(--slate); transition: color .2s; } .navlink:hover, .navlink.active { color: var(--cobalt); }
-  .nav-tag { font-size: 9.5px; padding: 1px 5px; margin-left: 3px; border: 1px solid var(--rule); color: var(--cobalt); border-radius: 2px; }
-  .link { color: var(--ink2); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; transition: text-decoration-color .2s, color .2s; }
-  .link:hover { color: var(--cobalt); text-decoration-color: var(--cobalt); }
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy — Syclient</title>
+  <meta name="description" content="Syclient Privacy Policy — how we handle contact inquiries, essential cookies, and consent-gated analytics." />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="min-h-screen bg-paper text-ink">
-
-<header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b hairline">
-  <nav class="max-w-[1080px] mx-auto px-5 sm:px-6 h-14 flex items-center justify-between gap-4" aria-label="Primary">
-    <a href="index.html" class="flex items-center gap-[9px]">
-      <img src="assets/logo.png" alt="" width="28" height="13" class="h-[13px] w-auto" />
-      <span class="brand-word text-[16px] text-ink2">Syclient <span class="brand-labs">Labs</span></span>
+<body>
+  <header class="nav is-solid">
+    <a href="index.html" class="nav__logo" aria-label="Syclient home">
+      <svg viewBox="30 335 965 370" role="img" aria-label="Syclient logo"><polygon points="441,343 597,343 304,538 111,552 278,499"/><polygon points="610,384 818,400 332,597 190,571 310,560"/><polygon points="744,470 985,503 286,695 38,560 332,631"/></svg>
     </a>
-    <ul class="flex items-center gap-4 sm:gap-6 font-mono text-[11.5px] sm:text-[12px]">
-      <li><a class="navlink" href="vpu.html">VPU 2</a></li>
-      <li><a class="navlink" href="sara.html">Sara / MAG</a></li>
-      <li><a class="navlink" href="spu.html">SPU-1 <span class="nav-tag hidden sm:inline">Silicon</span></a></li>
-      <li class="hidden sm:block"><a class="navlink" href="logs.html">Research</a></li>
-      <li class="hidden sm:block"><a class="navlink" href="index.html#contact">Contact</a></li>
-      <li><a class="navlink" href="https://github.com/Syclient/sara" target="_blank" rel="noopener">GitHub</a></li>
-    </ul>
-  </nav>
-</header>
+    <a href="index.html" class="btn btn--ghost"><span>Back to site</span></a>
+  </header>
 
-<main class="max-w-column mx-auto px-5 sm:px-6">
-  <section class="pt-12 sm:pt-16 pb-10">
-    <div class="flex items-center justify-between mono text-[10px] uppercase tracking-[.16em] text-slate2">
-      <span>Legal &amp; Governance</span>
-      <span>Effective · Dec 2026</span>
+  <main class="subpage legal">
+    <p class="eyebrow mono">Legal · Effective December 2026</p>
+    <h1 class="h2">Privacy <em>Policy</em></h1>
+    <p class="legal__intro">Syclient respects your privacy. This policy explains what information we collect when you visit our website or contact our team, and how we use and protect it.</p>
+
+    <section>
+      <h2>1. Information We Collect</h2>
+      <p>We only collect information you voluntarily provide through our contact form (such as your name, work email address, area of interest, and message). We do not purchase third-party data broker profiles.</p>
+    </section>
+    <section>
+      <h2>2. How We Use Information</h2>
+      <p>Contact submissions are used solely to respond to technical, commercial, Founder Edition, or partnership inquiries. We never sell or rent personal information to third parties.</p>
+    </section>
+    <section>
+      <h2>3. Cookies &amp; Consent-Gated Analytics</h2>
+      <p>We store a single local preference (<code>sy_cookie_consent</code>) to remember your cookie choice. Optional analytics scripts are strictly disabled unless you explicitly select <strong>Accept all</strong> in the cookie banner.</p>
+    </section>
+    <section>
+      <h2>4. Data Retention &amp; Rights</h2>
+      <p>You may request access to, correction of, or deletion of your inquiry data at any time by emailing <a href="mailto:hello@syclient.com">hello@syclient.com</a>.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__bottom mono">
+      <span>© 2026 Syclient</span>
+      <span><a href="index.html">Home</a> · <a href="terms.html">Terms of Use</a></span>
     </div>
-    <hr class="hairline mt-3 mb-10" />
-    <h1 class="font-display font-medium text-[36px] sm:text-[46px] leading-[1.08]">Privacy Policy</h1>
-    <p class="mt-4 text-[18.5px] leading-[1.68] text-slate2 max-w-[620px]">
-      Syclient Labs operates this site with minimal data collection. We do not run advertising trackers, behavioral analytics, or third-party data brokers.
-    </p>
-  </section>
-
-  <section class="pb-20 space-y-10 border-t hairline pt-10">
-    <div>
-      <p class="eyebrow text-cobalt mb-2">01 · Cookies &amp; Analytics</p>
-      <h2 class="font-display font-medium text-[21px] mb-2">No Tracking Cookies</h2>
-      <p class="text-[17.5px] text-ink/90">
-        This website does not set analytics, advertising, or cross-site tracking cookies. Static assets (web fonts, KaTeX, and motion libraries) are served over standard HTTPS CDNs; your browser sends routine network metadata (such as IP address and user agent) strictly to deliver those files.
-      </p>
-    </div>
-
-    <div id="contact-form" class="scroll-mt-20">
-      <p class="eyebrow text-cobalt mb-2">02 · Correspondence</p>
-      <h2 class="font-display font-medium text-[21px] mb-2">Contact Form &amp; Direct Email</h2>
-      <p class="text-[17.5px] text-ink/90">
-        Submitting the contact form on <a class="link" href="index.html#contact">syclient.vercel.app</a> drafts an email directly in your local mail client addressed to <a class="link" href="mailto:mert@syclient.ai">mert@syclient.ai</a>. No form payload is stored on a third-party marketing server. Information you send by email is used solely to respond to your inquiry, technical evaluation request, or NDA discussion, and is never sold or shared with advertisers.
-      </p>
-    </div>
-
-    <div>
-      <p class="eyebrow text-cobalt mb-2">03 · Open-Source &amp; External Platforms</p>
-      <h2 class="font-display font-medium text-[21px] mb-2">GitHub, PyPI, and HuggingFace</h2>
-      <p class="text-[17.5px] text-ink/90">
-        Links to our open-source repository (<a class="link" href="https://github.com/Syclient/sara" target="_blank" rel="noopener">github.com/Syclient/sara</a>), Python package (<a class="link" href="https://pypi.org/project/syclient-sara/" target="_blank" rel="noopener">pypi.org/project/syclient-sara</a>), and model weights (<a class="link" href="https://huggingface.co/Syclient" target="_blank" rel="noopener">huggingface.co/Syclient</a>) are governed by those platforms' respective privacy policies. The <span class="inline-code">syclient-sara</span> runtime executes locally on your hardware and includes no background telemetry.
-      </p>
-    </div>
-
-    <div>
-      <p class="eyebrow text-cobalt mb-2">04 · Data Requests</p>
-      <h2 class="font-display font-medium text-[21px] mb-2">Deletion &amp; Inquiries</h2>
-      <p class="text-[17.5px] text-ink/90">
-        To request deletion of prior email correspondence or ask questions about this policy, email <a class="link" href="mailto:mert@syclient.ai">mert@syclient.ai</a>.
-      </p>
-    </div>
-  </section>
-</main>
-
-<footer class="border-t hairline">
-  <div class="max-w-column mx-auto px-5 sm:px-6 py-8 flex flex-wrap items-center justify-between gap-4 mono text-[11px] text-slate2">
-    <a href="index.html" class="navlink">← Overview</a>
-    <span>© 2026 Syclient Labs · Founded by Mert Miraç Kaplan</span>
-    <a href="logs.html" class="navlink text-cobalt">Research →</a>
-  </div>
-</footer>
+  </footer>
 </body>
 </html>

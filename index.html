@@ -1,536 +1,1419 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Syclient Labs — Constant-Memory AI Infrastructure &amp; Custom Silicon</title>
-<meta name="description" content="Syclient Labs replaces linear O(N) Transformer KV-caches with an invariant O(1) constant-memory architecture across open runtime software (syclient-sara + VPU 2), foundation models (MAG / Sara), and custom silicon (SPU-1)." />
-<meta name="theme-color" content="#FFFFFF" />
-<link rel="icon" href="assets/favicon.ico" sizes="any" />
-<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-<link rel="manifest" href="site.webmanifest" />
-
-<script>
-  (function () {
-    var d = document.documentElement;
-    d.classList.add('math-pending');
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
-    setTimeout(function () {
-      d.classList.remove('math-pending');
-      if (!window.__sycReady) d.classList.remove('motion');
-    }, 3000);
-  })();
-</script>
-
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        colors: {
-          paper: '#FFFFFF', mist: '#F7F8FA', ink: '#141413', ink2: '#0E0E0E',
-          slate2: '#555550', rule: '#E6E6E2', cobalt: '#1E3A8A',
-        },
-        fontFamily: {
-          display: ['"Next Sphere"', '"Space Grotesk"', 'sans-serif'],
-          serif: ['"Times New Roman"', 'Times', 'Georgia', 'serif'],
-          sans: ['"Times New Roman"', 'Times', 'Georgia', 'serif'],
-          mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
-        },
-        maxWidth: { column: '760px' },
-      },
-    },
-  };
-</script>
-
-<style>
-  @font-face {
-    font-family: 'Next Sphere';
-    src: local('Next Sphere'), url('assets/fonts/NextSphere-Regular.woff2') format('woff2'), url('assets/fonts/NextSphere-Regular.ttf') format('truetype');
-    font-weight: 400; font-style: normal; font-display: swap;
-  }
-  @font-face {
-    font-family: 'Next Sphere';
-    src: local('Next Sphere Medium'), url('assets/fonts/NextSphere-Medium.woff2') format('woff2'), url('assets/fonts/NextSphere-Medium.ttf') format('truetype');
-    font-weight: 500; font-style: normal; font-display: swap;
-  }
-  :root {
-    --font-title: 'Next Sphere', 'Space Grotesk', sans-serif;
-    --font-body: 'Times New Roman', Times, Georgia, serif;
-    --font-code: 'JetBrains Mono', ui-monospace, monospace;
-    --paper: #FFFFFF; --mist: #F7F8FA; --ink: #141413; --ink2: #0E0E0E;
-    --slate: #555550; --rule: #E6E6E2; --cobalt: #1E3A8A;
-    --ease-out: cubic-bezier(.16, 1, .3, 1); --ease-io: cubic-bezier(.7, 0, .2, 1);
-  }
-  html, body { background: var(--paper); color: var(--ink); font-family: var(--font-body) !important; font-size: 17.5px; line-height: 1.65; -webkit-font-smoothing: antialiased; overflow-x: clip; }
-  ::selection { background: rgba(30, 58, 138, .14); color: var(--ink2); }
-  h1, h2, h3, .font-display, .brand-word { font-family: var(--font-title) !important; letter-spacing: -0.015em; color: var(--ink2); }
-  .brand-word { font-weight: 600; letter-spacing: 0.01em; }
-  .brand-labs { font-weight: 400; color: var(--slate); }
-  .mono, code, .eyebrow, .navlink, .cta-link, .submit-btn, .cmd-pill { font-family: var(--font-code) !important; }
-  .tnr-italic { font-family: var(--font-body) !important; font-style: italic !important; }
-  .hairline { border-color: var(--rule) !important; }
-  hr.hairline { border: 0; height: 1px; background: var(--rule); transform-origin: 0 50%; }
-  .eyebrow { font-size: 11px; line-height: 1.4; letter-spacing: .14em; text-transform: uppercase; color: var(--slate); }
-  .inline-code { font-family: var(--font-code) !important; font-size: .8em; background: var(--mist); border: 1px solid var(--rule); padding: .04em .34em; border-radius: 2px; color: var(--ink2); white-space: nowrap; }
-
-  .hero-title { font-size: clamp(44px, 9.6vw, 84px); line-height: .98; letter-spacing: -0.035em !important; font-weight: 500; }
-  .hero-accent { color: var(--cobalt); }
-  .hero-rot { display: grid; }
-  .hero-rot > * { grid-area: 1 / 1; }
-  .rot-sizer { display: grid; visibility: hidden !important; pointer-events: none; }
-  .rot-sizer > span { grid-area: 1 / 1; }
-  @media (min-width: 1024px) { .hero-title { margin-right: -4rem; } }
-
-  .navlink { color: var(--slate); transition: color .2s ease; }
-  .navlink:hover, .navlink.active { color: var(--ink2); }
-  .navlink.active { color: var(--cobalt); }
-  .nav-tag { font-size: 9.5px; letter-spacing: .08em; padding: 1px 5px; margin-left: 3px; border: 1px solid var(--rule); color: var(--cobalt); border-radius: 2px; vertical-align: 1px; }
-
-  .link { color: var(--ink2); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; transition: text-decoration-color .2s, color .2s; }
-  .link:hover { color: var(--cobalt); text-decoration-color: var(--cobalt); }
-  .cta-link { position: relative; color: var(--ink2); padding-bottom: 2px; }
-  .cta-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: currentColor; transform-origin: 100% 50%; transition: transform .5s var(--ease-out); }
-  .cta-link:hover { color: var(--cobalt); }
-  .cta-link:hover::after { transform: scaleX(0); transform-origin: 0 50%; animation: cta-line .6s var(--ease-out) .12s forwards; }
-  @keyframes cta-line { to { transform: scaleX(1); } }
-  .cta-link.quiet { color: var(--slate); }
-  .cta-link.quiet:hover { color: var(--cobalt); }
-
-  .cmd-pill { display: inline-flex; align-items: center; gap: 10px; background: var(--mist); border: 1px solid var(--rule); padding: 7px 12px; border-radius: 2px; font-size: 12px; color: var(--ink2); transition: border-color .2s ease, background-color .2s ease; cursor: pointer; }
-  .cmd-pill:hover { border-color: var(--cobalt); background: var(--paper); }
-  .cmd-pill .cmd-action { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--cobalt); border-left: 1px solid var(--rule); padding-left: 10px; }
-
-  .track { position: relative; display: block; }
-  .track::before { content: ''; position: absolute; left: -14px; top: 28px; bottom: 28px; width: 2px; background: var(--cobalt); transform: scaleY(0); transform-origin: 50% 0; transition: transform .5s var(--ease-out); }
-  .track-body, .track-label { transition: transform .55s var(--ease-out); }
-  .track-n { display: block; color: var(--cobalt); margin-bottom: 4px; letter-spacing: .1em; }
-  .track-sub { display: block; margin-top: 3px; font-size: 9.5px; letter-spacing: .06em; text-transform: none; color: var(--slate); opacity: .78; }
-  @media (hover: hover) {
-    .track:hover::before { transform: scaleY(1); }
-    .track:hover .track-body { transform: translateX(6px); }
-    .track:hover .track-label { transform: translateX(3px); }
-    .track:hover h3 { color: var(--cobalt); }
-  }
-
-  .metric-strip { display: grid; grid-template-columns: 1fr; gap: 1px; background: var(--rule); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-  @media (min-width: 640px) { .metric-strip { grid-template-columns: repeat(3, 1fr); } }
-  .metric-strip > div { background: var(--paper); padding: 1.35rem 1.1rem; }
-  .metric-v { font-family: var(--font-title); font-size: 28px; font-weight: 500; color: var(--ink2); line-height: 1.1; letter-spacing: -.02em; margin-top: .45rem; }
-
-  .rule-b, .rule-t { position: relative; }
-  .rule-b::after, .rule-t::before { content: ''; position: absolute; left: 0; right: 0; height: 1px; background: var(--rule); transform-origin: 0 50%; pointer-events: none; }
-  .rule-b::after { bottom: 0; }
-  .rule-t::before { top: 0; }
-  .motion hr.hairline[data-draw]:not(.drawn), .motion .rule-b[data-draw]:not(.drawn)::after, .motion .rule-t[data-draw]:not(.drawn)::before { transform: scaleX(0); }
-  .motion hr.hairline[data-draw], .motion .rule-b[data-draw]::after, .motion .rule-t[data-draw]::before { transition: transform 1.1s var(--ease-io); }
-
-  .motion [data-tw="true"]:not(.tw-ready) { visibility: hidden; }
-  .tw-ready { visibility: visible; }
-  .tw-ghost, .tw-ghost-el { visibility: hidden; }
-  .tw-caret { position: relative; display: inline-block; width: 0; }
-  .tw-caret::after { content: ''; position: absolute; left: .06em; bottom: .08em; width: .42em; height: .82em; background: var(--cobalt); animation: tw-blink .9s steps(1, end) infinite; }
-  h1 > .tw-caret { display: none !important; }
-  h2 .tw-caret::after { background: var(--ink2); }
-  .tw-caret.typing::after { animation: none; }
-  .tw-caret.out::after { opacity: 0; transition: opacity .25s ease; }
-  @keyframes tw-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-
-  .field + .field { margin-top: 1.4rem; }
-  .field-label { display: block; color: var(--slate); margin-bottom: .2rem; }
-  .field-input { display: block; width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--rule); padding: .45rem 0; color: var(--ink2); border-radius: 0; transition: border-color .25s ease; resize: vertical; }
-  .field-input:focus { outline: none; border-bottom-color: var(--cobalt); }
-  .submit-btn { font-size: 12.5px; background: var(--ink2); color: var(--paper); padding: 11px 20px; transition: background-color .25s ease; }
-  .submit-btn:hover { background: var(--cobalt); color: #fff; }
-  .form-status { margin-top: .9rem; font-family: var(--font-code) !important; font-size: 11.5px; color: var(--cobalt); }
-  .motion [data-reveal], .motion [data-hero] { opacity: 0; }
-  .math-pending [data-math] { visibility: hidden; }
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Syclient — Fabless AI Silicon &amp; Constant-Memory Systems</title>
+  <meta name="description" content="Syclient is a fabless deep-tech company architecting custom AI processors (SPU-1, SPU S1 EVO), systolic hardware accelerators, and O(1) constant-memory AI systems." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://syclient.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Syclient" />
+  <meta property="og:title" content="Syclient — Fabless AI Silicon &amp; Constant-Memory Systems" />
+  <meta property="og:description" content="Custom AI processor architectures (SPU-1 SKY130, 28 nm SPU S1 EVO, 4 nm roadmap), VPU 2 HYPERION, Founder Edition, and O(1) constant-memory AI." />
+  <meta property="og:url" content="https://syclient.com/" />
+  <meta property="og:image" content="assets/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Syclient SPU-1 300 mm silicon wafer and custom AI processor architecture" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Syclient — Fabless AI Silicon &amp; Constant-Memory Systems" />
+  <meta name="twitter:description" content="Architecting custom AI silicon, systolic accelerators, and O(1) constant-memory intelligence systems." />
+  <meta name="twitter:image" content="assets/og-image.jpg" />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Syclient",
+      "url": "https://syclient.com",
+      "logo": "https://syclient.com/assets/logo.svg",
+      "email": "hello@syclient.com",
+      "description": "Fabless deep-tech company designing custom AI processor architectures, systolic hardware accelerators, and O(1) constant-memory AI systems."
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
 </head>
+<body class="is-loading">
 
-<body id="top" class="min-h-screen bg-paper text-ink">
+  <!-- Logo symbol (vector-traced from brand mark) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="mark" viewBox="30 335 965 370">
+        <polygon points="441,343 597,343 304,538 111,552 278,499"/>
+        <polygon points="610,384 818,400 332,597 190,571 310,560"/>
+        <polygon points="744,470 985,503 286,695 38,560 332,631"/>
+      </symbol>
+      <linearGradient id="irid" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#0099cc"/>
+        <stop offset=".45" stop-color="#7b4dff"/>
+        <stop offset="1" stop-color="#eb6b40"/>
+      </linearGradient>
+    </defs>
+  </svg>
 
-<!-- ───────── Navigation ───────── -->
-<header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b hairline">
-  <nav class="max-w-[1080px] mx-auto px-5 sm:px-6 h-14 flex items-center justify-between gap-4" aria-label="Primary">
-    <a href="index.html" class="flex items-center gap-[9px] shrink-0">
-      <img src="assets/logo.png" alt="" aria-hidden="true" width="28" height="13" class="h-[13px] w-auto" />
-      <span class="brand-word text-[16px] text-ink2">Syclient <span class="brand-labs">Labs</span></span>
+  <!-- PRELOADER -->
+  <div class="loader" id="loader">
+    <svg class="loader__mark" viewBox="30 335 965 370" aria-hidden="true">
+      <polygon pathLength="1" points="441,343 597,343 304,538 111,552 278,499"/>
+      <polygon pathLength="1" points="610,384 818,400 332,597 190,571 310,560"/>
+      <polygon pathLength="1" points="744,470 985,503 286,695 38,560 332,631"/>
+    </svg>
+    <div class="loader__meta mono">
+      <span id="loaderStep">Verifying SPU-1 GDSII floorplan</span>
+      <span><b id="loaderPct">000</b>%</span>
+    </div>
+    <div class="loader__bar"><i id="loaderBar"></i></div>
+  </div>
+
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"><i class="cursor__dot"></i><i class="cursor__ring"></i><span class="cursor__label mono"></span></div>
+
+  <!-- NAV -->
+  <header class="nav" id="nav">
+    <a href="#top" class="nav__logo" aria-label="Syclient home" data-cursor="hover">
+      <svg role="img" aria-label="Syclient logo"><use href="#mark"/></svg>
     </a>
-    <ul class="flex items-center gap-4 sm:gap-6 font-mono text-[11.5px] sm:text-[12px]">
-      <li class="hidden md:block"><a class="navlink" href="vpu.html">VPU 2</a></li>
-      <li class="hidden md:block"><a class="navlink" href="sara.html">Sara / MAG</a></li>
-      <li class="hidden md:block"><a class="navlink text-ink2" href="spu.html">SPU-1 <span class="nav-tag">Silicon</span></a></li>
-      <li class="hidden md:block"><a class="navlink" href="logs.html">Research</a></li>
-      <li class="hidden md:block"><a class="navlink" href="#contact">Contact</a></li>
-      <li><a class="navlink" href="https://github.com/Syclient/sara" target="_blank" rel="noopener">GitHub</a></li>
-      <li class="md:hidden"><button id="menuBtn" type="button" class="navlink" aria-expanded="false" aria-controls="mobileMenu">Menu</button></li>
-    </ul>
-  </nav>
-  <div id="mobileMenu" class="md:hidden hidden border-t hairline">
-    <ul class="max-w-column mx-auto px-5 py-3 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[12px]">
-      <li><a class="navlink" href="vpu.html">VPU 2</a></li>
-      <li><a class="navlink" href="sara.html">Sara / MAG</a></li>
-      <li><a class="navlink" href="spu.html">SPU-1 Silicon</a></li>
-      <li><a class="navlink" href="logs.html">Research</a></li>
-      <li><a class="navlink" href="#contact">Contact</a></li>
-    </ul>
+    <nav class="nav__links">
+      <a href="#wafer" data-cursor="hover">Silicon</a>
+      <a href="#process" data-cursor="hover">Pipeline</a>
+      <a href="#package" data-cursor="hover">Systems</a>
+      <a href="#nodes" data-cursor="hover">Processors</a>
+      <a href="#fab" data-cursor="hover">Architecture</a>
+    </nav>
+    <a href="#contact" class="btn btn--ghost nav__cta" data-cursor="hover"><span>Contact</span></a>
+  </header>
+
+  <main id="top">
+
+    <!-- HERO + WAFER DIVE -->
+    <section class="hero" id="wafer">
+      <div class="hero__sticky">
+        <canvas id="waferCanvas" class="gl" role="img" aria-label="Interactive 3D 300 mm silicon wafer populated with 15.04 by 17.14 mm SPU-1 dies"></canvas>
+        <div class="hero__glow" aria-hidden="true"></div>
+
+        <div class="hero__copy" id="heroCopy">
+          <p class="eyebrow mono"><i class="pulse"></i> Fabless AI Silicon · SKY130 → 28 nm → 4 nm</p>
+          <h1 class="display split">
+            <span class="line"><span>Architecting</span></span>
+            <span class="line"><span><em>custom</em> AI</span></span>
+            <span class="line"><span>silicon.</span></span>
+          </h1>
+          <p class="lead">Syclient is a fabless deep-tech company designing custom AI processor architectures, systolic hardware accelerators, and constant-memory intelligence systems.</p>
+          <div class="hero__actions">
+            <a href="#nodes" class="btn btn--solid" data-cursor="hover"><span>Explore processors</span></a>
+            <a href="#process" class="btn btn--ghost" data-cursor="hover"><span>Inspect dataflow</span></a>
+          </div>
+        </div>
+
+        <div class="hero__hud mono" id="heroHud">
+          <div><span>SPU-1 Die</span><b>15.04 × 17.14 mm</b></div>
+          <div><span>Die Area</span><b>~257.8 mm²</b></div>
+          <div><span>Full dies / 300 mm</span><b id="dieCount">—</b></div>
+          <div><span>Macros · Clock</span><b>266 · 10 MHz</b></div>
+        </div>
+
+        <div class="dive-caption" id="diveCap1">
+          <p class="mono eyebrow">01 — GDSII Tape-Out</p>
+          <h2>Physical silicon verified.<br/><em>Hundreds</em> of SPU-1 dies.</h2>
+        </div>
+        <div class="dive-caption dive-caption--right" id="diveCap2">
+          <p class="mono eyebrow">02 — SPU-1 Die</p>
+          <h2>257.8 mm² of custom<br/><em>AI architecture.</em></h2>
+        </div>
+
+        <div class="annotations" id="annotations"></div>
+
+        <div class="scroll-hint mono" id="scrollHint"><span>Scroll</span><i></i></div>
+      </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <section class="marquee" aria-label="Core architecture">
+      <div class="marquee__track mono">
+        <span>16×16 Systolic PE Array</span><i>✦</i><span>MXFP4 Hardware Quantization</span><i>✦</i><span>MoD Dynamic Routing</span><i>✦</i><span>Sparse DMA Decompressor</span><i>✦</i><span>Speculative Verify & Rollback</span><i>✦</i><span>O(1) Constant-Memory AI</span><i>✦</i><span>266 Hierarchical Macros</span><i>✦</i>
+        <span>16×16 Systolic PE Array</span><i>✦</i><span>MXFP4 Hardware Quantization</span><i>✦</i><span>MoD Dynamic Routing</span><i>✦</i><span>Sparse DMA Decompressor</span><i>✦</i><span>Speculative Verify & Rollback</span><i>✦</i><span>O(1) Constant-Memory AI</span><i>✦</i><span>266 Hierarchical Macros</span><i>✦</i>
+      </div>
+    </section>
+
+    <!-- MANIFESTO -->
+    <section class="manifesto">
+      <p class="manifesto__text" id="manifesto">
+        Modern intelligence should never be bottlenecked by general-purpose silicon or quadratic memory walls. As a fabless AI architecture company, we co-design custom systolic processors, hardware MXFP4 quantization, Mixture-of-Depths routing, and O(1) constant-memory models from the ground up.
+      </p>
+    </section>
+
+    <!-- MICRO-ARCHITECTURE PIPELINE -->
+    <section class="process" id="process">
+      <div class="process__sticky">
+        <div class="process__left">
+          <p class="eyebrow mono">03 — Micro-architecture</p>
+          <h2 class="h2">Inside the SPU-1<br/><em>dataflow pipeline.</em></h2>
+          <ol class="steps" id="steps">
+            <li class="is-active"><span class="mono">01</span><div><b>MXFP4 Quantization Unit</b><p>Hardware-level 4-bit microscaling quantization compresses weights and activations on-chip, cutting memory traffic while preserving precision.</p></div></li>
+            <li><span class="mono">02</span><div><b>MoD Router & Sparse DMA</b><p>Mixture-of-Depths dynamically routes only active tokens; the Sparse DMA Decompressor streams and unpacks non-zero weights on the fly.</p></div></li>
+            <li><span class="mono">03</span><div><b>16×16 Systolic PE Array (pe_dp16)</b><p>256 processing elements execute dense matrix multiplications in lockstep across a hierarchical systolic grid, flanked by transpose SRAM and Vector SFU.</p></div></li>
+            <li><span class="mono">04</span><div><b>Speculative Verify & Sara Rollback</b><p>Draft tokens are validated in parallel at hardware speed; mismatches trigger zero-overhead state rollback inside the Sara controller.</p></div></li>
+            <li><span class="mono">05</span><div><b>Mesh NoC & 2 MB SRAM Controller</b><p>Verified results route across the on-chip Mesh NoC into 2 MB embedded SRAM—scaling cleanly to 64-core 28 nm SPU S1 EVO and future 4 nm GAA silicon.</p></div></li>
+          </ol>
+        </div>
+        <div class="process__right">
+          <div class="xsec-frame">
+            <div class="xsec-frame__hdr mono"><span>SPU-1 / SPU S1 EVO · HARDWARE DATAFLOW</span><span id="xsecStep">STAGE 01 / 05</span></div>
+            <svg class="xsec" id="xsec" viewBox="0 0 1000 660" aria-label="SPU-1 micro-architectural dataflow pipeline diagram">
+              <defs>
+                <linearGradient id="gCyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00b4e6"/><stop offset="1" stop-color="#0077a8"/></linearGradient>
+                <linearGradient id="gViolet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient>
+                <linearGradient id="gAmber" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f97316"/><stop offset="1" stop-color="#c2410c"/></linearGradient>
+                <linearGradient id="gSlate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e293b"/><stop offset="1" stop-color="#0f172a"/></linearGradient>
+                <linearGradient id="gTeal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0f766e"/></linearGradient>
+                <pattern id="pGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="#0a0c12" stroke-opacity=".05" stroke-width="1"/></pattern>
+                <clipPath id="clipPe"><rect id="peClipRect" x="348" y="138" width="304" height="0"/></clipPath>
+              </defs>
+
+              <!-- subtle technical grid -->
+              <rect x="30" y="24" width="940" height="612" rx="12" fill="url(#pGrid)" stroke="#0a0c12" stroke-opacity=".08"/>
+
+              <!-- stage 1 : MXFP4 Quantization Unit -->
+              <g id="xs1">
+                <rect x="64" y="140" width="212" height="148" rx="12" fill="url(#gCyan)"/>
+                <text x="84" y="176" class="xs-t xs-t--inv">MXFP4 QUANT UNIT</text>
+                <text x="84" y="198" class="xs-t--subinv">4-BIT MICROSCALING</text>
+                <g opacity=".92">
+                  <rect x="84" y="218" width="42" height="18" rx="3" fill="rgba(255,255,255,.22)"/>
+                  <rect x="134" y="218" width="42" height="18" rx="3" fill="rgba(255,255,255,.32)"/>
+                  <rect x="184" y="218" width="42" height="18" rx="3" fill="rgba(255,255,255,.45)"/>
+                  <rect x="84" y="246" width="172" height="20" rx="4" fill="rgba(10,12,18,.28)"/>
+                  <text x="94" y="260" class="xs-t--subinv">E2M1 + SHARED EXP</text>
+                </g>
+              </g>
+
+              <!-- stage 2 : MoD Router & Sparse DMA Decompressor -->
+              <g id="xs2">
+                <rect class="mod-box" x="64" y="328" width="212" height="154" rx="12" fill="url(#gTeal)"/>
+                <text x="84" y="364" class="xs-t xs-t--inv">MoD ROUTER &amp;</text>
+                <text x="84" y="384" class="xs-t xs-t--inv">SPARSE DMA</text>
+                <text x="84" y="406" class="xs-t--subinv">DYNAMIC TOKEN GATING</text>
+                <g opacity=".9">
+                  <rect x="84" y="424" width="172" height="16" rx="3" fill="rgba(255,255,255,.25)"/>
+                  <rect x="84" y="448" width="118" height="16" rx="3" fill="rgba(10,12,18,.28)"/>
+                  <text x="92" y="460" class="xs-t--subinv">ZERO-SKIP UNPACK</text>
+                </g>
+                <path class="bus-link" d="M 170 288 L 170 328" stroke="#0077a8" stroke-width="3" fill="none"/>
+              </g>
+
+              <!-- stage 3 : 16x16 Systolic PE Array (pe_dp16) -->
+              <g id="xs3">
+                <rect x="348" y="138" width="304" height="344" rx="14" fill="none" stroke="#7b4dff" stroke-opacity=".28" stroke-dasharray="6 6"/>
+                <g clip-path="url(#clipPe)">
+                  <rect x="348" y="138" width="304" height="344" rx="14" fill="url(#gViolet)"/>
+                  <text x="370" y="174" class="xs-t xs-t--inv">16×16 SYSTOLIC PE ARRAY</text>
+                  <text x="370" y="196" class="xs-t--subinv">pe_dp16 · 256 PROCESSING ELEMENTS</text>
+                  <!-- 8x8 visual representative grid of the 16x16 systolic array -->
+                  <g id="peGrid" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)" stroke-width="1"></g>
+                  <rect x="370" y="434" width="260" height="28" rx="6" fill="rgba(10,12,18,.30)"/>
+                  <text x="384" y="452" class="xs-t--subinv">TRANSPOSE SRAM + VECTOR SFU</text>
+                </g>
+                <g id="carriers" class="carriers">
+                  <line x1="276" y1="214" x2="348" y2="214"/>
+                  <line x1="276" y1="405" x2="348" y2="405"/>
+                  <line x1="652" y1="310" x2="724" y2="310"/>
+                </g>
+              </g>
+
+              <!-- stage 4 : Speculative Verify & Sara Rollback Core -->
+              <g id="xs4">
+                <rect class="ver-box" x="724" y="140" width="212" height="342" rx="12" fill="url(#gAmber)"/>
+                <text x="744" y="176" class="xs-t xs-t--inv">SPECULATIVE VERIFY</text>
+                <text x="744" y="198" class="xs-t xs-t--inv">&amp; SARA ROLLBACK</text>
+                <text x="744" y="220" class="xs-t--subinv">HARDWARE DRAFT CHECK</text>
+                <rect x="744" y="246" width="172" height="62" rx="8" fill="rgba(255,255,255,.18)"/>
+                <text x="758" y="272" class="xs-t--subinv">PARALLEL TOKEN</text>
+                <text x="758" y="292" class="xs-t--subinv">VERIFICATION</text>
+                <rect x="744" y="326" width="172" height="62" rx="8" fill="rgba(10,12,18,.26)"/>
+                <text x="758" y="352" class="xs-t--subinv">O(1) STATE SNAPSHOT</text>
+                <text x="758" y="372" class="xs-t--subinv">8.61 MB ROLLBACK</text>
+                <rect x="744" y="408" width="172" height="52" rx="8" fill="rgba(255,255,255,.16)"/>
+                <text x="758" y="438" class="xs-t--subinv">COMMIT / REWIND</text>
+              </g>
+
+              <!-- stage 5 : Mesh NoC & 2 MB SRAM Controller -->
+              <g id="xs5">
+                <rect x="64" y="524" width="872" height="82" rx="12" fill="url(#gSlate)"/>
+                <text x="88" y="558" class="xs-t xs-t--inv">MESH NoC &amp; 2 MB EMBEDDED SRAM CONTROLLER</text>
+                <text x="88" y="582" class="xs-t--subinv">ON-CHIP MESH FABRIC · SKY130 VERIFIED → 28 NM SPU S1 EVO (64 CORES) → 4 NM ROADMAP</text>
+                <line class="power-flow" x1="88" y1="596" x2="912" y2="596"/>
+                <line x1="170" y1="482" x2="170" y2="524" stroke="#0f172a" stroke-width="3"/>
+                <line x1="500" y1="482" x2="500" y2="524" stroke="#0f172a" stroke-width="3"/>
+                <line x1="830" y1="482" x2="830" y2="524" stroke="#0f172a" stroke-width="3"/>
+              </g>
+            </svg>
+
+            <div class="xsec-legend mono">
+              <span><i style="background:#0099cc"></i>MXFP4 Quant</span>
+              <span><i style="background:#14b8a6"></i>MoD / Sparse DMA</span>
+              <span><i style="background:#7b4dff"></i>16×16 PE Array</span>
+              <span><i style="background:#f97316"></i>Verify &amp; Rollback</span>
+              <span><i style="background:#1e293b"></i>Mesh NoC &amp; SRAM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SYSTEMS & INTEGRATION -->
+    <section class="package" id="package">
+      <div class="package__sticky">
+        <canvas id="pkgCanvas" class="gl" role="img" aria-label="Exploded 3D assembly of the Syclient Founder Edition three-chip SPU-1 AI system"></canvas>
+        <div class="package__copy">
+          <p class="eyebrow mono">04 — Systems &amp; integration</p>
+          <h2 class="h2">From SPU-1 silicon<br/>to <em>complete systems.</em></h2>
+          <p class="lead">Founder Edition unites three SPU-1 chips inside a compact desktop AI workstation—accelerated by VPU 2 HYPERION (32,733 tok/s at 350M, 19,762 tok/s at 1B) and running Sara &amp; MAG 350M in 8.61 MB of O(1) constant state memory.</p>
+        </div>
+        <div class="pkg-labels" id="pkgLabels"></div>
+        <div class="pkg-progress mono"><span>ASSEMBLED</span><i><b id="pkgBar"></b></i><span>EXPLODED VIEW</span></div>
+      </div>
+    </section>
+
+    <!-- PROCESSORS -->
+    <section class="nodes" id="nodes">
+      <div class="section-head">
+        <p class="eyebrow mono">05 — Silicon roadmap</p>
+        <h2 class="h2">Custom processors,<br/><em>built for AI.</em></h2>
+      </div>
+      <div class="cards">
+        <article class="card" data-tilt data-cursor="hover">
+          <div class="card__glare"></div>
+          <header><span class="mono tag">130 nm · SkyWater SKY130</span><span class="mono idx">SILICON VERIFIED</span></header>
+          <h3>SPU-<em>1</em></h3>
+          <p>First physical silicon validation and completed GDSII tape-out core proving Syclient’s systolic, MXFP4, and MoD hardware.</p>
+          <dl>
+            <div><dt>Compute array</dt><dd>16×16 systolic (256 PE)</dd></div>
+            <div><dt>Macro blocks</dt><dd>266 hierarchical macros</dd></div>
+            <div><dt>Die area</dt><dd>15.04 × 17.14 mm (~257.8 mm²)</dd></div>
+            <div><dt>Reference clock</dt><dd>10 MHz architecture</dd></div>
+          </dl>
+        </article>
+        <article class="card" data-tilt data-cursor="hover">
+          <div class="card__glare"></div>
+          <header><span class="mono tag">28 nm · Flagship Commercial</span><span class="mono idx">MAIN ARCH</span></header>
+          <h3>SPU <em>S1 EVO</em></h3>
+          <p>64-core commercial AI processor with high-speed embedded SRAM—engineered for low latency and high bandwidth to rival 4 nm-class accelerators.</p>
+          <dl>
+            <div><dt>Process node</dt><dd>28 nm commercial</dd></div>
+            <div><dt>Core count</dt><dd>64 AI cores</dd></div>
+            <div><dt>Memory</dt><dd>High-speed embedded SRAM</dd></div>
+            <div><dt>Performance class</dt><dd>Rivals 4 nm accelerators</dd></div>
+          </dl>
+        </article>
+        <article class="card" data-tilt data-cursor="hover">
+          <div class="card__glare"></div>
+          <header><span class="mono tag">4 nm · 2028 Roadmap</span><span class="mono idx">NEXT-GEN</span></header>
+          <h3>4nm <em>SPU</em></h3>
+          <p>Next-generation high-density AI accelerator on our advanced-node roadmap, bringing GAA efficiency to massive constant-memory workloads.</p>
+          <dl>
+            <div><dt>Process node</dt><dd>4 nm advanced node</dd></div>
+            <div><dt>Target timeline</dt><dd>2028 roadmap</dd></div>
+            <div><dt>Focus</dt><dd>High-density AI compute</dd></div>
+            <div><dt>Memory model</dt><dd>O(1) constant state + SRAM</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <!-- VERIFIED ARCHITECTURE METRICS -->
+    <section class="fab" id="fab">
+      <div class="section-head">
+        <p class="eyebrow mono">06 — Verified architecture</p>
+        <h2 class="h2">Engineered beyond<br/>the <em>memory wall.</em></h2>
+      </div>
+      <div class="facts">
+        <div class="fact"><b><span class="count" data-to="32733" data-dec="0">0</span><small>tok/s</small></b><p>VPU 2 HYPERION throughput on 350M models via SynapticMoE + MoD 0.60 + Engram (19,762 tok/s at 1B).</p></div>
+        <div class="fact"><b><span class="count" data-to="8.61" data-dec="2">0</span><small>MB</small></b><p>Sara &amp; MAG 350M constant state memory—true O(1) memory footprint trained from scratch.</p></div>
+        <div class="fact"><b><span class="count" data-to="257.8" data-dec="1">0</span><small>mm²</small></b><p>SPU-1 verified GDSII die area (15.04 × 17.14 mm) housing 256 systolic PEs and 266 macros.</p></div>
+        <div class="fact"><b><span class="count" data-to="64" data-dec="0">0</span><small>cores</small></b><p>SPU S1 EVO commercial 28 nm architecture with high-speed embedded SRAM built to rival 4 nm chips.</p></div>
+      </div>
+      <p class="fab__note mono" id="fabNote">The SPU-1 wafer at the top of this page is modeled to real GDSII scale: 15.04 × 17.14 mm die (~257.8 mm²), 0.2 mm scribe street, 3 mm edge exclusion.</p>
+    </section>
+
+    <!-- APPLICATIONS -->
+    <section class="apps">
+      <div class="section-head">
+        <p class="eyebrow mono">07 — Applications</p>
+        <h2 class="h2">Where Syclient<br/><em>goes to work.</em></h2>
+      </div>
+      <ul class="app-list">
+        <li data-cursor="hover"><span class="mono">01</span><h3>High-Speed LLM Inference &amp; Training</h3><p>SPU S1 EVO &amp; VPU 2 HYPERION delivering 32,733 tok/s (350M) and 19,762 tok/s (1B) with embedded SRAM latency.</p></li>
+        <li data-cursor="hover"><span class="mono">02</span><h3>Compact Desktop AI Workstations</h3><p>Founder Edition uniting three SPU-1 chips in one compact desktop enclosure for private, constant-memory AI.</p></li>
+        <li data-cursor="hover"><span class="mono">03</span><h3>Data Center AI Accelerators</h3><p>Hardware MXFP4 quantization and dynamic Mixture-of-Depths (MoD) clusters built for dense, scalable compute.</p></li>
+      </ul>
+    </section>
+
+    <!-- CTA & CONTACT FORM -->
+    <section class="cta" id="contact">
+      <canvas id="logoCanvas" class="gl" role="img" aria-label="Interactive 3D metallic Syclient brand mark"></canvas>
+      <div class="cta__copy">
+        <p class="eyebrow mono">08 — Build with us</p>
+        <h2 class="display-2">Let the next AI silicon<br/>generation start <em>with you.</em></h2>
+
+        <form class="contact-form" id="contactForm" novalidate>
+          <div class="contact-form__row">
+            <div class="field" data-field="name">
+              <label for="fName">Full name *</label>
+              <input id="fName" name="name" type="text" autocomplete="name" placeholder="Ada Lovelace" required />
+              <span class="field__err" role="alert">Please enter your name.</span>
+            </div>
+            <div class="field" data-field="email">
+              <label for="fEmail">Work email *</label>
+              <input id="fEmail" name="email" type="email" autocomplete="email" placeholder="ada@company.com" required />
+              <span class="field__err" role="alert">Please enter a valid work email address.</span>
+            </div>
+          </div>
+          <div class="field" data-field="topic">
+            <label for="fTopic">Area of interest *</label>
+            <select id="fTopic" name="topic" required>
+              <option value="">Select a topic…</option>
+              <option value="spu-s1-evo">SPU S1 EVO (28 nm Commercial Processor)</option>
+              <option value="founder-edition">Founder Edition (3 × SPU-1 Desktop Workstation)</option>
+              <option value="vpu-hyperion">VPU 2 HYPERION &amp; Sara / MAG 350M</option>
+              <option value="partnership">Strategic Partnership / Investment</option>
+            </select>
+            <span class="field__err" role="alert">Please choose an area of interest.</span>
+          </div>
+          <div class="field" data-field="message">
+            <label for="fMsg">Project or workload details *</label>
+            <textarea id="fMsg" name="message" placeholder="Tell us about your target model size, throughput requirements, or deployment timeline…" required minlength="12"></textarea>
+            <span class="field__err" role="alert">Please include at least 12 characters describing your inquiry.</span>
+          </div>
+          <div class="contact-form__foot">
+            <div class="contact-form__meta mono">
+              Direct: <a href="mailto:hello@syclient.com">hello@syclient.com</a> · Partners: <a href="mailto:partners@syclient.com">partners@syclient.com</a><br/>
+              Protected by our <a href="privacy.html">Privacy Policy</a> &amp; <a href="terms.html">Terms</a>.
+            </div>
+            <button type="submit" class="btn btn--solid magnetic" id="submitBtn" data-cursor="hover">
+              <i class="btn__spinner" aria-hidden="true"></i>
+              <span id="submitLbl">Send inquiry</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- STICKY MOBILE CTA -->
+  <div class="mobile-cta" id="mobileCta" aria-label="Quick contact">
+    <span class="mono"><b>SPU-1 · SPU S1 EVO</b>Request silicon brief</span>
+    <a href="#contact" class="btn btn--solid"><span>Contact</span></a>
   </div>
-</header>
 
-<main class="max-w-column mx-auto px-5 sm:px-6">
-
-  <!-- ───────── Hero ───────── -->
-  <section class="pt-14 sm:pt-20 pb-16 sm:pb-24">
-    <div class="flex items-center justify-between mono text-[10px] uppercase tracking-[.16em] text-slate2" data-hero="meta">
-      <span>Syclient Labs · Vertical AI Infrastructure &amp; Silicon</span>
-      <span class="hidden sm:inline">01 / Overview</span>
+  <!-- COOKIE CONSENT BANNER -->
+  <aside class="cookie" id="cookieBanner" role="dialog" aria-label="Cookie preferences">
+    <p>We use essential storage to remember your preferences and optional privacy-first analytics to measure site performance. Read our <a href="privacy.html">Privacy Policy</a>.</p>
+    <div class="cookie__actions">
+      <button type="button" class="btn btn--ghost" id="cookieEssential"><span>Essential only</span></button>
+      <button type="button" class="btn btn--solid" id="cookieAccept"><span>Accept all</span></button>
     </div>
-    <hr class="hairline mt-3 mb-14 sm:mb-20" data-draw />
+  </aside>
 
-    <div class="hero-head">
-      <h1 id="heroTitle" data-tw="true" data-tw-speed="36" aria-label="Unbounded context. Constant memory." class="hero-title font-display font-medium text-ink2">
-        <span class="block">Unbounded context.</span>
-        <span class="hero-rot">
-          <span id="rotLive" class="hero-accent">Constant memory.</span>
-          <span class="rot-sizer" aria-hidden="true"><span>Constant memory.</span><span>Custom AI silicon.</span><span>30× efficiency.</span></span>
-        </span>
-      </h1>
+  <footer class="footer">
+    <div class="footer__top">
+      <div class="footer__col"><p class="mono">Company</p><a href="#wafer">About</a><a href="#fab">Verified Architecture</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a></div>
+      <div class="footer__col"><p class="mono">Architecture</p><a href="#process">Dataflow Pipeline</a><a href="#package">Founder Edition</a><a href="#nodes">Processors</a></div>
+      <div class="footer__col"><p class="mono">Contact</p><a href="mailto:hello@syclient.com">hello@syclient.com</a><a href="mailto:partners@syclient.com">partners@syclient.com</a><a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a></div>
     </div>
+    <div class="footer__word" id="footerWord" aria-hidden="true">SYCLIENT</div>
+    <div class="footer__bottom mono"><span>© 2026 Syclient</span><span><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Fabless AI Silicon</span></div>
+  </footer>
 
-    <p class="mt-9 text-[19px] leading-[1.68] text-ink/90 max-w-[650px]" data-hero="p" data-math>
-      Standard Transformers hit a linear $O(N)$ KV-cache memory wall. Syclient replaces it with an invariant $O(1)$ constant-memory architecture—running today on commodity GPUs via our open runtime (<span class="inline-code">syclient-sara</span>) and execution engine (<strong class="font-bold">VPU 2</strong>), powering reference foundation models (<strong class="font-bold">MAG / Sara</strong>), and scaling into ultra-low-power custom silicon (<strong class="font-bold">SPU-1</strong>).
-    </p>
+  <script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-    <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 mono text-[12.5px]" data-hero="cta">
-      <button type="button" id="heroCopyBtn" class="cmd-pill" aria-label="Copy pip install syclient-sara">
-        <span><span class="text-slate2 select-none">$ </span>pip install syclient-sara</span>
-        <span class="cmd-action" id="heroCopyLabel">copy</span>
-      </button>
-      <a href="spu.html" class="cta-link text-cobalt">Explore SPU-1 Silicon →</a>
-      <a href="https://github.com/Syclient/sara" target="_blank" rel="noopener" class="cta-link quiet">GitHub: Syclient/sara →</a>
-    </div>
-  </section>
-
-  <!-- ───────── Key Metrics Strip ───────── -->
-  <section class="pb-16 sm:pb-24" data-reveal>
-    <dl class="metric-strip">
-      <div data-math>
-        <dt class="eyebrow">State Footprint</dt>
-        <dd class="metric-v">9.25 MiB</dd>
-        <p class="mt-1 mono text-[11px] text-slate2">Fixed $O(1)$ state up to 128K+ tokens</p>
-      </div>
-      <div class="no-math">
-        <dt class="eyebrow">Training Cost</dt>
-        <dd class="metric-v text-cobalt">30× Lower</dd>
-        <p class="mt-1 mono text-[11px] text-slate2">$0.91 vs. $27.27 / 1B tokens (L4)</p>
-      </div>
-      <div>
-        <dt class="eyebrow">Silicon Architecture</dt>
-        <dd class="metric-v">No HBM</dd>
-        <p class="mt-1 mono text-[11px] text-slate2">On-die SRAM + LPDDR5X + Host DMA</p>
-      </div>
-    </dl>
-  </section>
-
-  <!-- ───────── Three-Layer Vertical Stack ───────── -->
-  <section class="pb-20 sm:pb-24">
-    <div class="flex items-baseline justify-between gap-4 mb-6">
-      <h2 data-tw="true" class="font-display font-medium text-[23px] sm:text-[25px]">Vertical Architecture Stack</h2>
-      <span class="eyebrow" data-reveal>Software → Models → Silicon</span>
-    </div>
-
-    <div class="rule-t" data-draw>
-      <a href="vpu.html" class="track rule-b py-7 grid sm:grid-cols-[155px_1fr_24px] gap-2 sm:gap-6 items-baseline" data-draw data-reveal>
-        <div class="track-label mono text-[11px] uppercase tracking-[.12em] text-slate2"><span class="track-n">01</span>Software Runtime<span class="track-sub">GPU execution engine</span></div>
-        <div class="track-body">
-          <h3 class="font-display font-medium text-[21px] transition-colors">VPU 2 · HYPERION</h3>
-          <p class="mt-1.5 text-[17px] text-slate2">Sub-4-bit sparse execution and compressed state training: 1.1B–3.0B models inside 5.5 GB VRAM at up to 19,762 tok/s.</p>
-        </div>
-        <span class="mono text-[14px] text-cobalt hidden sm:block">→</span>
-      </a>
-
-      <a href="sara.html" class="track rule-b py-7 grid sm:grid-cols-[155px_1fr_24px] gap-2 sm:gap-6 items-baseline" data-draw data-reveal>
-        <div class="track-label mono text-[11px] uppercase tracking-[.12em] text-slate2"><span class="track-n">02</span>Foundation Models<span class="track-sub">open runtime &amp; weights</span></div>
-        <div class="track-body">
-          <h3 class="font-display font-medium text-[21px] transition-colors">MAG / Sara Connectome</h3>
-          <p class="mt-1.5 text-[17px] text-slate2" data-math>Open <span class="inline-code">syclient-sara</span> runtime with verifiable 9.25 MiB $O(1)$ state, native MAG models, and 1-line patching for open weights.</p>
-        </div>
-        <span class="mono text-[14px] text-cobalt hidden sm:block">→</span>
-      </a>
-
-      <a href="spu.html" class="track rule-b py-7 grid sm:grid-cols-[155px_1fr_24px] gap-2 sm:gap-6 items-baseline" data-draw data-reveal>
-        <div class="track-label mono text-[11px] uppercase tracking-[.12em] text-slate2"><span class="track-n">03</span>Custom Silicon<span class="track-sub">controlled hardware IP</span></div>
-        <div class="track-body">
-          <h3 class="font-display font-medium text-[21px] transition-colors">SPU-1 Processor</h3>
-          <p class="mt-1.5 text-[17px] text-slate2">28nm Decoupled Access–Execute AI chip with on-die SRAM state residency and zero HBM or CoWoS packaging.</p>
-        </div>
-        <span class="mono text-[14px] text-cobalt hidden sm:block">→</span>
-      </a>
-    </div>
-  </section>
-
-  <hr class="hairline" data-draw />
-
-  <!-- ───────── Contact ───────── -->
-  <section id="contact" class="py-16 sm:py-20 scroll-mt-16">
-    <div class="flex items-baseline justify-between gap-4 mb-3">
-      <h2 data-tw="true" class="font-display font-medium text-[23px] sm:text-[25px]">Contact</h2>
-      <span class="eyebrow" data-reveal>Direct</span>
-    </div>
-    <p class="tnr-italic text-[17px] text-slate2 mb-10 max-w-[560px]" data-reveal>For VPU 2 evaluations, enterprise 8 GB deployments, and SPU-1 silicon partnerships.</p>
-
-    <div class="grid sm:grid-cols-[200px_1fr] gap-10 sm:gap-8">
-      <div class="space-y-4 text-[15.5px]" data-reveal>
-        <div><p class="eyebrow mb-1">Email</p><p><a class="link" href="mailto:mert@syclient.ai">mert@syclient.ai</a></p></div>
-        <div><p class="eyebrow mb-1">Open Source</p><p><a class="link" href="https://github.com/Syclient/sara" target="_blank" rel="noopener">github.com/Syclient/sara</a></p></div>
-        <div><p class="eyebrow mb-1">PyPI</p><p><a class="link" href="https://pypi.org/project/syclient-sara/" target="_blank" rel="noopener">pypi.org/project/syclient-sara</a></p></div>
-        <div><p class="eyebrow mb-1">Weights</p><p><a class="link" href="https://huggingface.co/Syclient" target="_blank" rel="noopener">huggingface.co/Syclient</a></p></div>
-        <div><p class="eyebrow mb-1">LinkedIn</p><p><a class="link" href="https://www.linkedin.com/in/mertmirackaplan/" target="_blank" rel="noopener">in/mertmirackaplan</a></p></div>
-      </div>
-
-      <form id="contactForm" novalidate data-reveal>
-        <div class="field">
-          <label class="field-label text-[15.5px]" for="cf-name">Name</label>
-          <input class="field-input text-[17px]" id="cf-name" name="name" type="text" required />
-        </div>
-        <div class="field">
-          <label class="field-label text-[15.5px]" for="cf-email">Email</label>
-          <input class="field-input text-[17px]" id="cf-email" name="email" type="email" required />
-        </div>
-        <div class="field">
-          <label class="field-label text-[15.5px]" for="cf-message">Message</label>
-          <textarea class="field-input text-[17px]" id="cf-message" name="message" rows="4" required></textarea>
-        </div>
-        <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
-          <button type="submit" class="submit-btn">Send message →</button>
-          <span class="tnr-italic text-[14px] text-slate2">Handled under our <a class="link" href="privacy.html#contact-form">privacy policy</a>.</span>
-        </div>
-        <p id="formStatus" class="form-status" role="status" aria-live="polite"></p>
-      </form>
-    </div>
-  </section>
-
-</main>
-
-<!-- ───────── Footer ───────── -->
-<footer class="border-t hairline mt-4">
-  <div class="max-w-column mx-auto px-5 sm:px-6 py-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
-    <div>
-      <div class="flex items-center gap-[9px]">
-        <img src="assets/logo.png" alt="" aria-hidden="true" width="26" height="12" class="h-[12px] w-auto" />
-        <span class="brand-word text-[16px] text-ink2">Syclient <span class="brand-labs">Labs</span></span>
-      </div>
-      <p class="mt-2 mono text-[11px] text-slate2">© 2026 Syclient Labs · Founded by Mert Miraç Kaplan</p>
-    </div>
-    <ul class="flex flex-wrap gap-x-5 gap-y-2 mono text-[11.5px]">
-      <li><a class="navlink" href="vpu.html">VPU 2</a></li>
-      <li><a class="navlink" href="sara.html">Sara / MAG</a></li>
-      <li><a class="navlink" href="spu.html">SPU-1</a></li>
-      <li><a class="navlink" href="logs.html">Research</a></li>
-      <li><a class="navlink" href="https://github.com/Syclient" target="_blank" rel="noopener">GitHub</a></li>
-      <li><a class="navlink" href="https://huggingface.co/Syclient" target="_blank" rel="noopener">HuggingFace</a></li>
-      <li><a class="navlink" href="privacy.html">Privacy</a></li>
-    </ul>
-  </div>
-</footer>
-
-<script>
-(function () {
-'use strict';
+/* =========================================================
+   Utilities
+   ========================================================= */
 const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const range = (v, a, b) => clamp((v - a) / (b - a));
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
+const isTouch = matchMedia('(hover: none)').matches;
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
 
-function renderMath(root) {
-  if (!root || typeof window.renderMathInElement !== 'function') return;
-  try {
-    window.renderMathInElement(root, {
-      delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
-      throwOnError: false,
-      ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'svg'],
-      ignoredClasses: ['no-math'],
+function rng(seed) {
+  return () => {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const gray = v => { const c = Math.round(clamp(v) * 255); return `rgb(${c},${c},${c})`; };
+
+// Brand mark polygons (vector-traced from the supplied logo, 1024px space)
+const MARK = [
+  [[441, 343], [597, 343], [304, 538], [111, 552], [278, 499]],
+  [[610, 384], [818, 400], [332, 597], [190, 571], [310, 560]],
+  [[744, 470], [985, 503], [286, 695], [38, 560], [332, 631]],
+];
+
+/* =========================================================
+   Loader
+   ========================================================= */
+const loader = {
+  pct: 0,
+  set(p, label) {
+    this.pct = p;
+    $('#loaderPct').textContent = String(Math.round(p)).padStart(3, '0');
+    $('#loaderBar').style.width = p + '%';
+    if (label) $('#loaderStep').textContent = label;
+    const polys = $$('.loader__mark polygon');
+    polys.forEach((el, i) => {
+      const local = clamp((p / 100) * 3 - i * .55, 0, 1);
+      el.style.strokeDashoffset = 1 - local;
+      el.style.fillOpacity = clamp((p - 70) / 30);
     });
-  } catch (e) {}
+  }
+};
+
+/* =========================================================
+   Physical scale — SPU-1 real GDSII dimensions
+   (1 world unit = 50 mm on the wafer)
+   ========================================================= */
+const WAFER_MM = 300, R_MM = 150, EDGE_MM = 3;
+const DIE_W = 15.04, DIE_H = 17.14, STREET = 0.2;
+const PITCH_X = DIE_W + STREET, PITCH_Y = DIE_H + STREET;
+const MM = 1 / 50;
+
+// SPU-1 real hardware floorplan in normalised die coords
+const FP = {
+  mxfp4:  [0.035, 0.065, 0.145, 0.420], // MXFP4 Quantization Unit
+  mod:    [0.035, 0.505, 0.145, 0.430], // MoD Router & Sparse DMA Decompressor
+  pe:     [0.200, 0.065, 0.520, 0.560], // 16x16 Systolic PE Array (pe_dp16)
+  noc:    [0.200, 0.645, 0.520, 0.290], // Mesh NoC & 2 MB SRAM Controller + Vector SFU
+  verify: [0.740, 0.065, 0.225, 0.870], // Speculative Verify & Sara Rollback Core
+};
+
+function makeLayer(w, h) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  return { c, x: c.getContext('2d') };
 }
 
-const TW = (() => {
-  const ATOM = '.katex, .inline-code, code, svg, img, br, [aria-hidden="true"]';
-  const api = { enabled: true };
-  api.prepare = el => {
-    if (!el || el.__tw) return el && el.__tw;
-    const units = [];
-    const walk = node => {
-      Array.from(node.childNodes).forEach(child => {
-        if (child.nodeType === 3) {
-          const s = child.data; if (!s) return;
-          const v = document.createTextNode('');
-          const g = document.createElement('span'); g.className = 'tw-ghost'; g.textContent = s;
-          child.replaceWith(v, g);
-          units.push({ t: 'text', v, g, s });
-        } else if (child.nodeType === 1) {
-          if (child.matches(ATOM)) {
-            if (child.getAttribute('aria-hidden') !== 'true') { child.classList.add('tw-ghost-el'); units.push({ t: 'atom', el: child }); }
-          } else walk(child);
-        }
-      });
+/** Draws the SPU-1 die into three channels: colour, iridescence (R mask, G thickness), roughness */
+function drawDie(L, W, H) {
+  const [C, T, Rr] = L;
+  const r = rng(20261207);
+  const P = (u, v, w, h, col, th, ro, mask = 1) => {
+    const x = u * W, y = v * H, ww = w * W, hh = h * H;
+    C.fillStyle = col; C.fillRect(x, y, ww, hh);
+    T.fillStyle = `rgb(${(mask * 255) | 0},${(clamp(th) * 255) | 0},0)`; T.fillRect(x, y, ww, hh);
+    Rr.fillStyle = gray(ro); Rr.fillRect(x, y, ww, hh);
+  };
+  const stripes = (u, v, w, h, n, horiz, colA, colB, th, ro) => {
+    for (let i = 0; i < n; i++) {
+      const even = i % 2 === 0;
+      if (horiz) P(u, v + h * i / n, w, h / n, even ? colA : colB, th + (even ? 0 : .04), ro + (even ? 0 : .08));
+      else P(u + w * i / n, v, w / n, h, even ? colA : colB, th + (even ? 0 : .04), ro + (even ? 0 : .08));
+    }
+  };
+  const speckle = (u, v, w, h, n, th, cols) => {
+    for (let i = 0; i < n; i++) {
+      const sw = w * (0.006 + r() * 0.032), sh = h * (0.008 + r() * 0.04);
+      P(u + r() * (w - sw), v + r() * (h - sh), sw, sh, cols[(r() * cols.length) | 0], th + (r() - .5) * .12, .2 + r() * .3);
+    }
+  };
+
+  // die body
+  P(0, 0, 1, 1, '#585e69', .42, .38);
+  // seal ring
+  const ring = (inset, t, col, th, ro) => {
+    P(inset, inset, 1 - 2 * inset, t, col, th, ro); P(inset, 1 - inset - t, 1 - 2 * inset, t, col, th, ro);
+    P(inset, inset, t * H / W, 1 - 2 * inset, col, th, ro); P(1 - inset - t * H / W, inset, t * H / W, 1 - 2 * inset, col, th, ro);
+  };
+  ring(0.0, 0.006, '#2e333c', .2, .52);
+  ring(0.006, 0.006, '#d4d8df', .08, .12);
+  // pad frame
+  for (let i = 0; i < 40; i++) {
+    const u = 0.035 + i * (0.93 / 40);
+    P(u, 0.019, 0.013, 0.025, '#dce0e6', .05, .18, .25);
+    P(u, 0.956, 0.013, 0.025, '#dce0e6', .05, .18, .25);
+  }
+  for (let i = 0; i < 42; i++) {
+    const v = 0.065 + i * (0.87 / 42);
+    P(0.013, v, 0.011, 0.013, '#dce0e6', .05, .18, .25);
+    P(0.976, v, 0.011, 0.013, '#dce0e6', .05, .18, .25);
+  }
+
+  // MXFP4 Quantization Unit
+  {
+    const [u, v, w, h] = FP.mxfp4;
+    P(u, v, w, h, '#464d59', .26, .28);
+    for (let k = 0; k < 6; k++) {
+      const y = v + h * k / 6 + .006;
+      P(u + .008, y, w - .016, h / 6 - .012, '#626a78', .31, .22);
+      stripes(u + .014, y + .008, w - .028, h / 6 - .028, 8, false, '#7f8796', '#565d6b', .34, .18);
+    }
+  }
+
+  // MoD Router & Sparse DMA Decompressor
+  {
+    const [u, v, w, h] = FP.mod;
+    P(u, v, w, h, '#444b57', .46, .3);
+    for (let k = 0; k < 5; k++) {
+      const y = v + h * k / 5 + .006;
+      P(u + .008, y, w - .016, h / 5 - .012, '#5c6472', .50, .24);
+      speckle(u + .014, y + .006, w - .028, h / 5 - .024, 30, .52, ['#717988', '#525966', '#838b99']);
+    }
+  }
+
+  // 16x16 Systolic PE Array (pe_dp16 — 256 PEs)
+  {
+    const [u, v, w, h] = FP.pe;
+    P(u, v, w, h, '#3f4551', .56, .28);
+    const n = 16, g = 0.003;
+    const tw = (w - g * (n + 1)) / n, th = (h - g * (n + 1)) / n;
+    for (let ix = 0; ix < n; ix++) for (let iy = 0; iy < n; iy++) {
+      const x = u + g + ix * (tw + g), y = v + g + iy * (th + g);
+      const quad = ((ix >> 2) + (iy >> 2)) % 2;
+      P(x, y, tw, th, quad ? '#5c6473' : '#535a68', .58 + quad * .08, .22);
+      P(x + tw * .14, y + th * .14, tw * .72, th * .34, '#88909f', .80, .15);
+      P(x + tw * .14, y + th * .56, tw * .72, th * .30, '#687080', .62, .20);
+    }
+  }
+
+  // Mesh NoC & 2 MB SRAM Controller + Transpose SRAM & Vector SFU
+  {
+    const [u, v, w, h] = FP.noc;
+    P(u, v, w, h, '#464d59', .84, .26);
+    const nx = 4, ny = 2, g = 0.008;
+    for (let ix = 0; ix < nx; ix++) for (let iy = 0; iy < ny; iy++) {
+      const mw = (w - g * (nx + 1)) / nx, mh = (h - g * (ny + 1)) / ny;
+      const x = u + g + ix * (mw + g), y = v + g + iy * (mh + g);
+      stripes(x, y, mw, mh * .8, 18, true, '#929aa8', '#68707e', .90, .14);
+      P(x, y + mh * .83, mw, mh * .17, '#58606e', .56, .28);
+    }
+  }
+
+  // Speculative Verify & Sara Rollback Core
+  {
+    const [u, v, w, h] = FP.verify;
+    P(u, v, w, h, '#474e5a', .66, .28);
+    const ny = 6, g = 0.008;
+    for (let iy = 0; iy < ny; iy++) {
+      const mh = (h - g * (ny + 1)) / ny;
+      const x = u + g, y = v + g + iy * (mh + g);
+      P(x, y, w - 2 * g, mh, '#545c69', .68, .24);
+      stripes(x + .008, y + mh * .08, (w - 2 * g) * .45, mh * .84, 14, true, '#8c94a3', '#676f7d', .82, .16);
+      speckle(x + (w - 2 * g) * .52, y + mh * .08, (w - 2 * g) * .44, mh * .84, 42, .64, ['#616978', '#4d5461', '#777f8e']);
+    }
+  }
+}
+
+function buildDieTextures(W, H) {
+  const L = [makeLayer(W, H), makeLayer(W, H), makeLayer(W, H)];
+  drawDie(L.map(l => l.x), W, H);
+  return L;
+}
+
+function buildWaferTextures(S) {
+  const ppm = S / WAFER_MM;
+  const tile = buildDieTextures(Math.round(DIE_W * ppm), Math.round(DIE_H * ppm));
+  const L = [makeLayer(S, S), makeLayer(S, S), makeLayer(S, S)];
+  const [C, T, Rr] = L.map(l => l.x);
+  const px = mm => (mm + R_MM) * ppm;
+  const fillAll = (col, mask, th, ro) => {
+    C.fillStyle = col; T.fillStyle = `rgb(${mask * 255 | 0},${th * 255 | 0},0)`; Rr.fillStyle = gray(ro);
+  };
+  fillAll('#8e959f', 0, 0, .06);
+  [C, T, Rr].forEach(x => x.fillRect(0, 0, S, S));
+  [C, T, Rr].forEach(x => { x.save(); x.beginPath(); x.arc(S / 2, S / 2, (R_MM - 1) * ppm, 0, Math.PI * 2); x.clip(); });
+
+  let full = 0;
+  const rUse = R_MM - EDGE_MM;
+  for (let i = -11; i <= 11; i++) for (let j = -10; j <= 10; j++) {
+    const cx = i * PITCH_X, cy = j * PITCH_Y;
+    const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => Math.hypot(cx + a * DIE_W / 2, cy + b * DIE_H / 2));
+    const near = Math.hypot(Math.max(Math.abs(cx) - DIE_W / 2, 0), Math.max(Math.abs(cy) - DIE_H / 2, 0));
+    if (near > R_MM) continue;
+    if (Math.max(...corners) <= rUse) full++;
+    fillAll('#3d424c', .35, .18, .48);
+    [C, T, Rr].forEach(x => x.fillRect(px(cx - PITCH_X / 2), px(cy - PITCH_Y / 2), PITCH_X * ppm, PITCH_Y * ppm));
+    [C, T, Rr].forEach((x, k) => x.drawImage(tile[k].c, px(cx - DIE_W / 2), px(cy - DIE_H / 2), DIE_W * ppm, DIE_H * ppm));
+  }
+  [C, T, Rr].forEach(x => x.restore());
+  fillAll('#949ba5', 0, 0, .08);
+  [C, T, Rr].forEach(x => {
+    x.beginPath(); x.arc(S / 2, S / 2, R_MM * ppm + 2, 0, Math.PI * 2); x.arc(S / 2, S / 2, rUse * ppm, 0, Math.PI * 2, true); x.fill();
+  });
+  // laser scribe ID near the notch
+  C.save(); C.translate(S / 2, S / 2 + (R_MM - 1.6) * ppm); C.fillStyle = '#4e5560';
+  C.font = `${1.25 * ppm}px "JetBrains Mono", monospace`; C.textAlign = 'center'; C.textBaseline = 'middle';
+  C.fillText('SPU1-SKY130-GDSII', 0, 0); C.restore();
+  // notch
+  fillAll('#f8f9fc', 0, 0, 1);
+  [C, T, Rr].forEach(x => { x.beginPath(); x.arc(S / 2, S / 2 + R_MM * ppm, 1.1 * ppm, 0, Math.PI * 2); x.fill(); });
+  return { L, full };
+}
+
+function texFrom(layer, srgb = false, renderer) {
+  const t = new THREE.CanvasTexture(layer.c);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer ? renderer.capabilities.getMaxAnisotropy() : 8;
+  return t;
+}
+
+/* =========================================================
+   Bright gallery studio environment (tuned for white theme)
+   ========================================================= */
+function makeEnv(renderer, variant = 0) {
+  const s = new THREE.Scene();
+  s.background = new THREE.Color(variant === 2 ? 0xd8dce8 : 0x161a24);
+  const box = (w, h, d, color, k, pos, rot) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k) }));
+    m.position.set(...pos); if (rot) m.rotation.set(...rot); s.add(m);
+  };
+  box(18, .3, 8, '#ffffff', 2.8, [0, 9, -1]);
+  box(.3, 10, 14, '#38bdf8', 2.4, [-10, 2, 0]);
+  box(.3, 10, 14, '#8b5cf6', 2.6, [10, 2, -1]);
+  box(14, 5, .3, '#fb923c', variant ? 1.8 : 1.3, [0, 2, -10]);
+  box(12, 4, .3, '#ffffff', 1.7, [0, 4, 10]);
+  if (variant === 2) {
+    box(24, 6, .3, '#0a0c12', 1.0, [0, -5, 10]);
+    box(.3, 8, 12, '#0099cc', 2.2, [-8, 1, 6]);
+    box(.3, 8, 12, '#7b4dff', 2.2, [8, 1, 6]);
+  }
+  box(4, .2, 18, '#ffffff', 2.2, [-4, 8, 0], [0, 0, .4]);
+  box(22, 6, .3, '#ffffff', 1.6, [0, 7, -13]);
+  const pm = new THREE.PMREMGenerator(renderer);
+  const tex = pm.fromScene(s, 0.035).texture;
+  pm.dispose();
+  return tex;
+}
+
+function makeRenderer(canvas, { alpha = true } = {}) {
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha, powerPreference: 'high-performance' });
+  r.setPixelRatio(DPR);
+  r.toneMapping = THREE.ACESFilmicToneMapping;
+  r.toneMappingExposure = 1.05;
+  r.outputColorSpace = THREE.SRGBColorSpace;
+  return r;
+}
+
+const visible = new Map();
+const io = new IntersectionObserver(es => es.forEach(e => visible.set(e.target, e.isIntersecting)), { rootMargin: '10% 0px' });
+
+const mouse = { x: 0, y: 0, sx: 0, sy: 0, cx: innerWidth / 2, cy: innerHeight / 2 };
+addEventListener('pointermove', e => {
+  mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1;
+  mouse.cx = e.clientX; mouse.cy = e.clientY;
+});
+
+/* =========================================================
+   1 · HERO — SPU-1 wafer & dive (transparent on white)
+   ========================================================= */
+function createWaferScene(wafer, dieL) {
+  const canvas = $('#waferCanvas');
+  const renderer = makeRenderer(canvas, { alpha: true });
+  const scene = new THREE.Scene();
+  scene.environment = makeEnv(renderer);
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.005, 100);
+
+  const mk = (L) => {
+    const [c, t, r] = L.map((l, i) => texFrom(l, i === 0, renderer));
+    return new THREE.MeshPhysicalMaterial({
+      map: c, roughnessMap: r, roughness: 1, metalness: 1,
+      iridescence: 1, iridescenceMap: t, iridescenceThicknessMap: t,
+      iridescenceIOR: 1.85, iridescenceThicknessRange: [180, 680],
+      clearcoat: .65, clearcoatRoughness: .08, envMapIntensity: 1.35,
+    });
+  };
+
+  const tilt = new THREE.Group(); scene.add(tilt);
+  const spin = new THREE.Group(); tilt.add(spin);
+  const R = R_MM * MM, TH = 0.775 * MM * 2;
+
+  const topMat = mk(wafer.L);
+  const top = new THREE.Mesh(new THREE.CircleGeometry(R, 256), topMat);
+  top.rotation.x = -Math.PI / 2; top.position.y = TH / 2; spin.add(top);
+  const edge = new THREE.Mesh(new THREE.CylinderGeometry(R, R, TH, 256, 1, true),
+    new THREE.MeshPhysicalMaterial({ color: 0x8b93a0, metalness: 1, roughness: .22 }));
+  spin.add(edge);
+  const bottom = new THREE.Mesh(new THREE.CircleGeometry(R, 128),
+    new THREE.MeshPhysicalMaterial({ color: 0x555c66, metalness: 1, roughness: .5 }));
+  bottom.rotation.x = Math.PI / 2; bottom.position.y = -TH / 2; spin.add(bottom);
+
+  // soft ambient drop shadow beneath floating wafer on white background
+  const shTex = (() => {
+    const { c, x } = makeLayer(256, 256); const g = x.createRadialGradient(128, 128, 12, 128, 128, 128);
+    g.addColorStop(0, 'rgba(15,20,35,.22)'); g.addColorStop(.65, 'rgba(15,20,35,.08)'); g.addColorStop(1, 'rgba(15,20,35,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c);
+  })();
+  const waferShadow = new THREE.Mesh(new THREE.PlaneGeometry(R * 2.35, R * 2.35),
+    new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }));
+  waferShadow.rotation.x = -Math.PI / 2; waferShadow.position.y = -.35; tilt.add(waferShadow);
+
+  // high-resolution twin of the centre SPU-1 die
+  const dieMat = mk(dieL);
+  dieMat.polygonOffset = true; dieMat.polygonOffsetFactor = -2; dieMat.polygonOffsetUnits = -2;
+  const die = new THREE.Mesh(new THREE.PlaneGeometry(DIE_W * MM, DIE_H * MM), dieMat);
+  die.rotation.x = -Math.PI / 2; die.position.y = TH / 2 + 0.00005; spin.add(die);
+
+  // SPU-1 real hardware block annotations
+  const annoDefs = [
+    { k: 'pe',     u: .46, v: .28, dx: -210, dy: -90, t: '16×16 Systolic PE Array (pe_dp16)', s: '256 processing elements · matrix multiply core' },
+    { k: 'mxfp4',  u: .11, v: .26, dx: -170, dy: -15, t: 'MXFP4 Quantization Unit', s: 'hardware 4-bit microscaling quantization' },
+    { k: 'mod',    u: .11, v: .72, dx: -170, dy:  65, t: 'MoD Router & Sparse DMA', s: 'Mixture-of-Depths routing & decompression' },
+    { k: 'noc',    u: .46, v: .78, dx: -140, dy: 105, t: 'Mesh NoC & 2 MB SRAM Controller', s: 'on-chip mesh · transpose SRAM · Vector SFU' },
+    { k: 'verify', u: .85, v: .52, dx:  150, dy:  85, t: 'Speculative Verify & Sara Rollback', s: 'hardware speculative verification & rollback' },
+  ];
+  const annoWrap = $('#annotations');
+  annoDefs.forEach(a => {
+    const el = document.createElement('div'); el.className = 'anno mono';
+    el.innerHTML = `<i class="anno__line"></i><i class="anno__dot"></i><div class="anno__lbl"><b>${a.t}</b><span>${a.s}</span></div>`;
+    annoWrap.appendChild(el); a.el = el; a.line = el.querySelector('.anno__line'); a.lbl = el.querySelector('.anno__lbl');
+  });
+
+  let W = 1, H = 1;
+  function resize() {
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H; camera.updateProjectionMatrix();
+  }
+  resize(); addEventListener('resize', resize);
+  io.observe(canvas);
+
+  const state = { p: 0, ps: 0, spin: .8, intro: 0 };
+  const v3 = new THREE.Vector3(), look = new THREE.Vector3();
+  const heroCopy = $('#heroCopy'), hud = $('#heroHud'), cap1 = $('#diveCap1'), cap2 = $('#diveCap2'), hint = $('#scrollHint');
+
+  function render(dt, t) {
+    state.ps = lerp(state.ps, state.p, 1 - Math.pow(.0009, dt));
+    const p = state.ps;
+    const narrow = W / H < 0.9;
+
+    const dive = ease(range(p, .1, .72));
+    const close = range(p, .66, .8);
+
+    const target = Math.round(state.spin / Math.PI) * Math.PI;
+    state.spin += dt * .12 * (1 - dive);
+    state.spin += (target - state.spin) * clamp(dive * dt * 4);
+    spin.rotation.y = state.spin;
+    scene.environmentRotation.y = t * .18;
+    const envK = lerp(1.35, .65, close);
+    topMat.envMapIntensity = envK; dieMat.envMapIntensity = envK;
+    topMat.clearcoat = dieMat.clearcoat = lerp(.65, .05, close);
+    waferShadow.material.opacity = 1 - dive;
+
+    const introE = easeOut(state.intro);
+    tilt.position.set(lerp(narrow ? 0 : 1.9, 0, dive), lerp(narrow ? -1.35 : -.15, 0, dive) + (1 - introE) * -1.5, 0);
+    tilt.rotation.set(lerp(.32, 0, dive), 0, lerp(-.2, 0, dive));
+
+    // frame the 15.04 x 17.14 mm SPU-1 die cleanly on dive-in
+    const endH = Math.max(.52, (DIE_W * MM * 1.65) / (2 * Math.tan(THREE.MathUtils.degToRad(17.5)) * camera.aspect));
+    const start = new THREE.Vector3(0, 2.4, 8.2);
+    const end = new THREE.Vector3(0, endH, endH * .28);
+    const k = dive;
+    v3.set(lerp(start.x, end.x, k), lerp(start.y, end.y, Math.pow(k, .8)), lerp(start.z, end.z, k));
+    const par = 1 - dive * .85;
+    v3.x += mouse.sx * .35 * par * (1 - close) + mouse.sx * .014 * close;
+    v3.y += -mouse.sy * .2 * par;
+    camera.position.copy(v3);
+    look.set(0, lerp(-.1, 0, k), lerp(0, endH * .02, k));
+    camera.lookAt(look);
+
+    heroCopy.style.opacity = 1 - range(p, .02, .1);
+    heroCopy.style.transform = `translateY(calc(-46% - ${range(p, 0, .12) * 80}px))`;
+    hint.style.opacity = 1 - range(p, 0, .05);
+    hud.style.opacity = 1 - range(p, .5, .62);
+    const c1 = range(p, .16, .24) * (1 - range(p, .44, .52));
+    cap1.style.opacity = c1; cap1.style.transform = `translateY(${(1 - c1) * 30}px)`;
+    const c2 = range(p, .74, .8) * (1 - range(p, .96, 1.0));
+    cap2.style.opacity = c2; cap2.style.transform = `translateY(${(1 - c2) * -30}px)`;
+
+    spin.updateMatrixWorld(true);
+    annoDefs.forEach((a, i) => {
+      const show = range(p, .78 + i * .02, .82 + i * .02) * (1 - range(p, .97, 1));
+      v3.set((a.u - .5) * DIE_W * MM, TH / 2, (a.v - .5) * DIE_H * MM);
+      spin.localToWorld(v3); v3.project(camera);
+      const x = (v3.x * .5 + .5) * W, y = (-v3.y * .5 + .5) * H;
+      const dx = a.dx * (narrow ? .42 : 1), dy = a.dy;
+      a.el.style.opacity = show;
+      a.el.style.transform = `translate(${x}px,${y}px)`;
+      const lw = a.lbl.offsetWidth, lh = a.lbl.offsetHeight;
+      let lx = dx < 0 ? dx - lw : dx;
+      lx = clamp(lx, 10 - x, W - 10 - lw - x);
+      const ex = dx < 0 ? lx + lw : lx;
+      const len = Math.hypot(ex, dy) * show;
+      a.line.style.width = len + 'px';
+      a.line.style.transform = `rotate(${Math.atan2(dy, ex)}rad)`;
+      a.lbl.style.transform = `translate(${lx}px, ${dy - lh / 2}px)`;
+    });
+
+    renderer.render(scene, camera);
+  }
+  return { state, render, canvas };
+}
+
+/* =========================================================
+   2 · SYSTEMS — Founder Edition (3 × SPU-1) exploded assembly
+   ========================================================= */
+function createPackageScene(dieL) {
+  const canvas = $('#pkgCanvas');
+  const renderer = makeRenderer(canvas, { alpha: true });
+  const scene = new THREE.Scene();
+  scene.environment = makeEnv(renderer, 1);
+  const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
+  const root = new THREE.Group(); scene.add(root);
+  const parts = [];
+  const add = (obj, explode, label) => { root.add(obj); parts.push({ obj, y0: obj.position.y, explode, label }); return obj; };
+
+  const silicon = (extra = {}) => new THREE.MeshPhysicalMaterial({ color: 0x7e8694, metalness: 1, roughness: .22, iridescence: .75, iridescenceIOR: 1.75, iridescenceThicknessRange: [300, 540], clearcoat: .5, ...extra });
+
+  // --- system carrier PCB
+  const subTex = (() => {
+    const { c, x } = makeLayer(1024, 1024); const r = rng(7);
+    x.fillStyle = '#122922'; x.fillRect(0, 0, 1024, 1024);
+    x.strokeStyle = 'rgba(130,200,170,.16)'; x.lineWidth = 2;
+    for (let i = 0; i < 260; i++) {
+      x.beginPath(); let px = r() * 1024, py = r() * 1024; x.moveTo(px, py);
+      for (let s = 0; s < 4; s++) { if (r() > .5) px += (r() - .5) * 300; else py += (r() - .5) * 300; x.lineTo(px, py); }
+      x.stroke();
+    }
+    x.fillStyle = '#d4af5f';
+    [[60, 60], [964, 60], [60, 964], [964, 964]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, 14, 0, 7); x.fill(); });
+    x.beginPath(); x.moveTo(30, 110); x.lineTo(110, 30); x.lineTo(30, 30); x.fill();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const SUB = 5.8, SUB_T = .2;
+  const substrate = new THREE.Mesh(new RoundedBoxGeometry(SUB, SUB_T, SUB, 4, .04),
+    new THREE.MeshPhysicalMaterial({ map: subTex, roughness: .48, metalness: .12, clearcoat: .65, clearcoatRoughness: .22 }));
+  substrate.position.y = SUB_T / 2;
+  add(substrate, 0, { t: 'Founder Edition Carrier', s: 'multi-chip desktop AI workstation board', anchor: [SUB / 2, 0, SUB / 2] });
+
+  // passives around the carrier rim
+  const capGroup = new THREE.Group();
+  const capBody = new THREE.BoxGeometry(.16, .08, .08), capEnd = new THREE.BoxGeometry(.035, .085, .085);
+  const capMat = new THREE.MeshStandardMaterial({ color: 0xa27e56, roughness: .55 });
+  const endMat = new THREE.MeshStandardMaterial({ color: 0xd9dde2, metalness: 1, roughness: .28 });
+  for (let i = 0; i < 14; i++) for (const side of [0, 1, 2, 3]) {
+    const along = -2.45 + i * (4.9 / 13), off = 2.7;
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(capBody, capMat));
+    const e1 = new THREE.Mesh(capEnd, endMat); e1.position.x = -.08; g.add(e1);
+    const e2 = new THREE.Mesh(capEnd, endMat); e2.position.x = .08; g.add(e2);
+    if (side < 2) g.position.set(along, SUB_T + .04, side ? off : -off);
+    else { g.position.set(side === 2 ? off : -off, SUB_T + .04, along); g.rotation.y = Math.PI / 2; }
+    capGroup.add(g);
+  }
+  add(capGroup, 0);
+
+  // --- BGA solder array
+  const N = 24, pitch = SUB * .9 / (N - 1);
+  const balls = new THREE.InstancedMesh(new THREE.SphereGeometry(.07, 16, 12),
+    new THREE.MeshPhysicalMaterial({ color: 0xbcc3cd, metalness: 1, roughness: .2 }), N * N);
+  const m4 = new THREE.Matrix4();
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    m4.makeTranslation(-SUB * .45 + i * pitch, 0, -SUB * .45 + j * pitch); balls.setMatrixAt(i * N + j, m4);
+  }
+  balls.position.y = -.05;
+  add(balls, -1.25, { t: 'High-Density Interconnect', s: `${N * N} power & host fabric contacts`, anchor: [SUB * .45, 0, SUB * .45] });
+
+  // --- Mesh NoC / embedded SRAM interposer fabric
+  const IP_W = 4.6, IP_D = 3.1, IP_T = .07;
+  const interposer = new THREE.Mesh(new THREE.BoxGeometry(IP_W, IP_T, IP_D), silicon({ color: 0x6f7a88 }));
+  interposer.position.y = SUB_T + .03 + IP_T / 2;
+  add(interposer, 1.35, { t: 'Sara & MAG 350M Layer', s: '8.61 MB O(1) constant state · 350M foundation model', anchor: [IP_W / 2, 0, IP_D / 2] });
+  const baseY = interposer.position.y + IP_T / 2 + .015;
+
+  // --- THREE SPU-1 Dies (Founder Edition 3-chip array!)
+  const [dc, dt, dr] = dieL.map((l, i) => texFrom(l, i === 0, renderer));
+  const dieTop = new THREE.MeshPhysicalMaterial({ map: dc, roughnessMap: dr, metalness: 1, roughness: 1, iridescence: 1, iridescenceMap: dt, iridescenceThicknessMap: dt, iridescenceIOR: 1.85, iridescenceThicknessRange: [180, 680], clearcoat: .6 });
+  const dieSide = silicon({ iridescence: 0, color: 0x545b66, roughness: .38 });
+  const DW = 1.25, DD = 1.42, DT = .10;
+  [-1.45, 0, 1.45].forEach((dx, idx) => {
+    const spu = new THREE.Mesh(new THREE.BoxGeometry(DW, DT, DD), [dieSide, dieSide, dieTop, dieSide, dieSide, dieSide]);
+    spu.position.set(dx, baseY + DT / 2, 0);
+    const lab = idx === 2 ? { t: 'Founder Edition (3 × SPU-1)', s: '3× 15.04 × 17.14 mm SKY130 dies · 768 total PEs', anchor: [DW / 2, DT / 2, -DD / 2] } : null;
+    add(spu, 2.75, lab);
+  });
+
+  // --- VPU 2 HYPERION acceleration engine blocks (front & rear routing bars)
+  const hyperMat = silicon({ color: 0x6c668a, iridescenceThicknessRange: [440, 640] });
+  for (const s of [-1, 1]) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(4.15, .07, .36), hyperMat);
+    bar.position.set(0, baseY + .035, s * 1.12);
+    add(bar, 2.25, s > 0 ? { t: 'VPU 2 HYPERION Engine', s: 'SynapticMoE + MoD 0.60 + Engram · 32,733 tok/s', anchor: [2.075, .035, .18] } : null);
+  }
+
+  // --- lid (brushed nickel-copper heat spreader) with laser-etched brand mark
+  const lidTex = (() => {
+    const S = 1024; const col = makeLayer(S, S), rou = makeLayer(S, S); const r = rng(3);
+    col.x.fillStyle = '#cfd4dc'; col.x.fillRect(0, 0, S, S);
+    for (let y = 0; y < S; y++) { rou.x.fillStyle = gray(.24 + r() * .14); rou.x.fillRect(0, y, S, 1); }
+    const draw = (x, fill) => {
+      x.save(); x.translate(S / 2, S / 2); x.scale(.55, .55); x.translate(-511, -519); x.fillStyle = fill;
+      MARK.forEach(p => { x.beginPath(); p.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fill(); });
+      x.restore();
     };
-    walk(el);
-    const caret = document.createElement('span');
-    caret.className = 'tw-caret'; caret.setAttribute('aria-hidden', 'true');
-    el.__tw = { units, caret, done: false, running: false };
-    el.classList.add('tw-ready');
-    return el.__tw;
-  };
-  api.type = (el, opts = {}) => {
-    if (!el || !api.enabled) { if (el) el.classList.add('tw-ready'); return Promise.resolve(); }
-    const st = api.prepare(el);
-    if (st.done || st.running) return Promise.resolve();
-    st.running = true;
-    const cps = +(opts.cps || el.dataset.twSpeed || 85);
-    return new Promise(resolve => {
-      const { units, caret } = st;
-      let ui = 0, k = 0, last = performance.now(), budget = 0;
-      const place = () => { const u = units[ui]; if (!u) el.appendChild(caret); else (u.t === 'text' ? u.g : u.el).before(caret); };
-      const finish = () => {
-        units.forEach(u => {
-          if (u.t === 'text') { u.v.replaceWith(document.createTextNode(u.s)); u.g.remove(); }
-          else u.el.classList.remove('tw-ghost-el');
-        });
-        caret.classList.remove('typing'); st.done = true; st.running = false;
-        el.appendChild(caret);
-        setTimeout(() => { caret.classList.add('out'); setTimeout(() => caret.remove(), 260); }, 450);
-        resolve();
-      };
-      caret.classList.add('typing'); place();
-      const step = () => {
-        const now = performance.now();
-        budget += Math.max(0, now - last) * cps / 1000; last = now;
-        while (budget >= 1 && ui < units.length) {
-          const u = units[ui];
-          if (u.t === 'atom') { u.el.classList.remove('tw-ghost-el'); ui++; budget -= 2; place(); continue; }
-          const n = Math.min(Math.floor(budget), u.s.length - k);
-          k += n; budget -= n;
-          if (k >= u.s.length) { u.v.data = u.s; u.g.textContent = ''; ui++; k = 0; place(); }
-          else { u.v.data = u.s.slice(0, k); u.g.textContent = u.s.slice(k); }
-        }
-        if (ui >= units.length) return finish();
-        requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
+    draw(col.x, '#7c8491'); draw(rou.x, gray(.64));
+    col.x.fillStyle = '#7e8694'; col.x.font = '500 22px "JetBrains Mono", monospace';
+    col.x.fillText('SPU-1  FOUNDER ED.', 60, S - 60);
+    const c = new THREE.CanvasTexture(col.c); c.colorSpace = THREE.SRGBColorSpace;
+    const ro = new THREE.CanvasTexture(rou.c);
+    [c, ro].forEach(t => t.anisotropy = 8);
+    return { c, ro };
+  })();
+  const LID = 4.9, LID_T = .15;
+  const lidMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: lidTex.c, roughnessMap: lidTex.ro, metalness: 1, roughness: 1, clearcoat: .25 });
+  const lidSide = new THREE.MeshPhysicalMaterial({ color: 0xbac0ca, metalness: 1, roughness: .32 });
+  const lid = new THREE.Group();
+  const lidTopY = baseY + DT + .16;
+  const plate = new THREE.Mesh(new RoundedBoxGeometry(LID, LID_T, LID, 3, .03), lidMat);
+  plate.position.y = lidTopY + LID_T / 2; lid.add(plate);
+  const skirtH = lidTopY - SUB_T;
+  [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(([sx, sz]) => {
+    const g = new THREE.BoxGeometry(sx ? .16 : LID, skirtH, sz ? .16 : LID);
+    const m = new THREE.Mesh(g, lidSide);
+    m.position.set(sx * (LID / 2 - .08), SUB_T + skirtH / 2, sz * (LID / 2 - .08)); lid.add(m);
+  });
+  add(lid, 4.7, { t: 'Thermal Enclosure Lid', s: 'brushed metal · laser-etched Syclient mark', anchor: [LID / 2, lidTopY + LID_T, LID / 2] });
+
+  // soft contact shadow on white
+  const shadowTex = (() => {
+    const { c, x } = makeLayer(256, 256); const g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+    g.addColorStop(0, 'rgba(15,20,35,.26)'); g.addColorStop(1, 'rgba(15,20,35,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+    return new THREE.CanvasTexture(c);
+  })();
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 10.5), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -.22; root.add(shadow);
+
+  // labels
+  const wrap = $('#pkgLabels');
+  const labelled = parts.filter(p => p.label);
+  labelled.forEach(p => {
+    const el = document.createElement('div'); el.className = 'pkg-label mono';
+    el.innerHTML = `<i></i><div><b>${p.label.t}</b><span>${p.label.s}</span></div>`;
+    wrap.appendChild(el); p.el = el;
+  });
+
+  let W = 1, H = 1;
+  function resize() {
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
+  }
+  resize(); addEventListener('resize', resize); io.observe(canvas);
+
+  const state = { p: 0, ps: 0 };
+  const v = new THREE.Vector3();
+  const bar = $('#pkgBar');
+  function render(dt, t) {
+    state.ps = lerp(state.ps, state.p, 1 - Math.pow(.002, dt));
+    const p = state.ps;
+    const e = ease(range(p, .08, .78));
+    const narrow = W / H < .9;
+    parts.forEach(pt => { pt.obj.position.y = pt.y0 + pt.explode * e; });
+    shadow.material.opacity = 1 - e * .5;
+    root.position.set(narrow ? 0 : 1.9, narrow ? -1.1 - e * 1.3 : -.5 - e * 1.4, 0);
+    root.rotation.y = -.75 + p * 1.1 + Math.sin(t * .25) * .05 + mouse.sx * .12;
+    root.rotation.x = lerp(.05, .1, e) + mouse.sy * .04;
+    const dist = narrow ? 24 : 16.5 + e * 4.5;
+    camera.position.set(0, 6.5 + e * 2.2, dist);
+    camera.lookAt(narrow ? 0 : 1.0, .2 + e * .85, 0);
+    bar.style.width = (e * 100) + '%';
+
+    root.updateMatrixWorld(true);
+    labelled.forEach((pt, i) => {
+      const a = pt.label.anchor;
+      v.set(a[0], a[1], a[2]); pt.obj.localToWorld(v); v.project(camera);
+      const x = (v.x * .5 + .5) * W, y = (-v.y * .5 + .5) * H;
+      const show = range(e, .55 + i * .05, .7 + i * .05);
+      pt.el.style.opacity = show * (v.z < 1 ? 1 : 0);
+      const left = x > W - 360;
+      pt.el.classList.toggle('is-left', left);
+      const off = left ? -pt.el.offsetWidth + 3 : -3;
+      pt.el.style.transform = `translate(${x + off}px,${y - 10}px) translateX(${(1 - show) * (left ? -20 : 20)}px)`;
     });
-  };
-  return api;
-})();
-
-const ROT_PHRASES = ['Custom AI silicon.', '30× efficiency.', 'Constant memory.'];
-const rot = (() => {
-  const caret = document.createElement('span');
-  caret.className = 'tw-caret'; caret.setAttribute('aria-hidden', 'true');
-  const node = live => {
-    live.normalize();
-    $$('.tw-caret', live).forEach(c => c.remove());
-    let t = live.firstChild;
-    if (!t || t.nodeType !== 3) { t = document.createTextNode(''); live.prepend(t); }
-    live.appendChild(caret);
-    return t;
-  };
-  return {
-    attach: live => node(live),
-    async erase(live) { const t = node(live); caret.classList.add('typing'); while (t.data.length) { t.data = t.data.slice(0, -1); await sleep(24); } caret.classList.remove('typing'); },
-    async type(live, str) { const t = node(live); caret.classList.add('typing'); for (let i = 1; i <= str.length; i++) { t.data = str.slice(0, i); await sleep(46 + Math.random() * 28); } caret.classList.remove('typing'); },
-  };
-})();
-
-async function runHeroSequence() {
-  const live = $('#rotLive'); if (!live) return;
-  await sleep(600); rot.attach(live); await sleep(1200);
-  let i = 0;
-  while (true) {
-    await rot.erase(live); await sleep(220);
-    await rot.type(live, ROT_PHRASES[i]); await sleep(1800);
-    i = (i + 1) % ROT_PHRASES.length;
+    renderer.render(scene, camera);
   }
+  return { state, render };
 }
 
-const heroCopyBtn = $('#heroCopyBtn'), heroCopyLabel = $('#heroCopyLabel');
-if (heroCopyBtn && heroCopyLabel) {
-  heroCopyBtn.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText('pip install syclient-sara'); } catch (e) {}
-    heroCopyLabel.textContent = 'copied';
-    setTimeout(() => (heroCopyLabel.textContent = 'copy'), 1400);
+/* =========================================================
+   3 · CTA — extruded dark-obsidian iridescent brand mark
+   ========================================================= */
+function createLogoScene() {
+  const canvas = $('#logoCanvas');
+  const renderer = makeRenderer(canvas, { alpha: true });
+  const scene = new THREE.Scene();
+  scene.environment = makeEnv(renderer, 2);
+  const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
+  camera.position.set(0, 0, 9);
+  const group = new THREE.Group(); scene.add(group);
+  const cx = 511.5, cy = 519, s = 1 / 300;
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: 0x161924, metalness: .92, roughness: .16, iridescence: 1, iridescenceIOR: 2.0,
+    iridescenceThicknessRange: [320, 920], clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1.5,
+  });
+  const shards = MARK.map(poly => {
+    const shape = new THREE.Shape();
+    poly.forEach(([x, y], k) => { const X = (x - cx) * s, Y = -(y - cy) * s; k ? shape.lineTo(X, Y) : shape.moveTo(X, Y); });
+    shape.closePath();
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: .32, bevelEnabled: true, bevelThickness: .05, bevelSize: .025, bevelSegments: 6, curveSegments: 1 });
+    geo.translate(0, 0, -.16);
+    const m = new THREE.Mesh(geo, mat); group.add(m);
+    return m;
+  });
+  let W = 1, H = 1;
+  function resize() {
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
+    const sc = Math.min(1, camera.aspect / 1.1);
+    group.scale.setScalar(sc);
+  }
+  resize(); addEventListener('resize', resize); io.observe(canvas);
+  const state = { p: 0 };
+  function render(dt, t) {
+    const sep = Math.sin(t * .8) * .5 + .5;
+    shards.forEach((m, i) => {
+      m.position.z = (i - 1) * (.15 + sep * .35) + Math.sin(t * 1.2 + i) * .04;
+      m.position.y = (1 - i) * sep * .06;
+      m.rotation.y = Math.sin(t * .6 + i * .8) * .05;
+    });
+    group.rotation.y = lerp(group.rotation.y, mouse.sx * .55 + Math.sin(t * .3) * .15, .06);
+    group.rotation.x = lerp(group.rotation.x, mouse.sy * .3 + .05, .06);
+    group.position.y = 1.45 + Math.sin(t * .9) * .06 + (1 - state.p) * -.4;
+    renderer.render(scene, camera);
+  }
+  return { state, render };
+}
+
+/* =========================================================
+   DOM interactions
+   ========================================================= */
+function initCursor() {
+  if (isTouch) return;
+  const dot = $('.cursor__dot'), ring = $('.cursor__ring'), root = $('.cursor');
+  let rx = mouse.cx, ry = mouse.cy;
+  gsap.ticker.add(() => {
+    rx = lerp(rx, mouse.cx, .18); ry = lerp(ry, mouse.cy, .18);
+    dot.style.transform = `translate(${mouse.cx}px,${mouse.cy}px) translate(-50%,-50%)`;
+    ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+  });
+  document.addEventListener('pointerover', e => root.classList.toggle('is-hover', !!e.target.closest('[data-cursor="hover"],a,button')));
+}
+
+function initManifesto() {
+  const el = $('#manifesto');
+  el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
+  const words = $$('.w', el);
+  ScrollTrigger.create({
+    trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true,
+    onUpdate: s => words.forEach((w, i) => { w.style.opacity = .16 + .84 * clamp(s.progress * words.length * 1.15 - i); }),
   });
 }
 
-const menuBtn = $('#menuBtn'), mobileMenu = $('#mobileMenu');
-menuBtn && menuBtn.addEventListener('click', () => {
-  const open = mobileMenu.classList.toggle('hidden') === false;
-  menuBtn.setAttribute('aria-expanded', String(open));
-});
+function initProcess() {
+  // populate 8x8 systolic PE visual grid inside SVG
+  const peGrid = $('#peGrid');
+  let cells = '';
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    cells += `<rect x="${372 + c * 32.5}" y="${214 + r * 26.5}" width="26" height="20" rx="3"/>`;
+  }
+  peGrid.innerHTML = cells;
 
-const form = $('#contactForm');
-if (form) {
-  form.addEventListener('submit', e => {
+  const steps = $$('#steps li');
+  const stepLbl = $('#xsecStep');
+  const carriers = $('#carriers');
+  gsap.set('#xs1', { x: -40, opacity: 0 });
+  gsap.set('#xs2', { y: 40, opacity: 0 });
+  gsap.set('#xs4', { x: 40, opacity: 0 });
+  gsap.set('#xs5', { y: 60, opacity: 0 });
+
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' } });
+  tl.to('#xs1', { x: 0, opacity: 1, duration: .7 }, 0)
+    .to('#xs2', { y: 0, opacity: 1, duration: .7 }, 1.0)
+    .to('#peClipRect', { attr: { height: 344 }, duration: .9 }, 2.0)
+    .to('#xs4', { x: 0, opacity: 1, duration: .7 }, 3.1)
+    .to('#xs5', { y: 0, opacity: 1, duration: .7 }, 4.1)
+    .to({}, { duration: .3 }, 4.8);
+
+  let last = -1;
+  ScrollTrigger.create({
+    trigger: '.process', start: 'top top', end: 'bottom bottom', scrub: .6,
+    onUpdate: s => {
+      tl.progress(s.progress);
+      const idx = Math.min(4, Math.floor(s.progress * 5));
+      carriers.classList.toggle('is-on', s.progress > .52);
+      if (idx !== last) {
+        last = idx;
+        steps.forEach((li, i) => li.classList.toggle('is-active', i === idx));
+        stepLbl.textContent = `STAGE 0${idx + 1} / 05`;
+      }
+    },
+  });
+}
+
+function initCards() {
+  $$('[data-tilt]').forEach(card => {
+    card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.style.transform = `rotateY(${(x - .5) * 12}deg) rotateX(${(.5 - y) * 10}deg)`;
+      card.style.setProperty('--mx', x * 100 + '%'); card.style.setProperty('--my', y * 100 + '%');
+    });
+    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+  });
+  gsap.from('.card', { y: 120, opacity: 0, rotateX: 18, duration: 1.2, stagger: .12, ease: 'expo.out', scrollTrigger: { trigger: '.cards', start: 'top 80%' } });
+}
+
+function initFacts(dieCount) {
+  $$('.count').forEach(el => {
+    const to = parseFloat(el.dataset.to), dec = +el.dataset.dec;
+    const o = { v: 0 };
+    const fmt = v => v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    el.textContent = fmt(0);
+    ScrollTrigger.create({
+      trigger: el, start: 'top 85%', once: true,
+      onEnter: () => gsap.to(o, { v: to, duration: 2, ease: 'expo.out', onUpdate: () => el.textContent = fmt(o.v) }),
+    });
+  });
+  $('#fabNote').innerHTML += ` Result: <b>${dieCount}</b> full SPU-1 dies per 300 mm wafer—computed directly from the geometry on page load.`;
+  gsap.from('.fact', { y: 60, opacity: 0, duration: 1, stagger: .1, ease: 'expo.out', scrollTrigger: { trigger: '.facts', start: 'top 80%' } });
+}
+
+function initReveals() {
+  $$('.section-head, .app-list li').forEach(el => {
+    gsap.from(el, { y: 60, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
+  });
+}
+
+function initAppPreview(dieL) {
+  if (isTouch) return;
+  const src = dieL[0].c;
+  const box = document.createElement('div'); box.className = 'app-preview';
+  box.innerHTML = '<canvas width="420" height="280"></canvas><span class="mono"></span>';
+  document.body.appendChild(box);
+  const cv = box.querySelector('canvas'), cx = cv.getContext('2d'), lbl = box.querySelector('span');
+  const regions = [
+    ['pe', '16×16 Systolic PE Array · pe_dp16'],
+    ['noc', 'Mesh NoC & 2 MB Embedded SRAM'],
+    ['mxfp4', 'MXFP4 Quantization & MoD Router'],
+  ];
+  let tx = 0, ty = 0, x = 0, y = 0, on = false, vx = 0;
+  $$('.app-list li').forEach((li, i) => {
+    li.addEventListener('pointerenter', () => {
+      const [u, v, w, h] = FP[regions[i][0]];
+      const W = src.width, H = src.height;
+      const cw = Math.max(w * W, h * H * 1.5), ch = cw / 1.5;
+      const sx = clamp((u + w / 2) * W - cw / 2, 0, W - cw), sy = clamp((v + h / 2) * H - ch / 2, 0, H - ch);
+      cx.drawImage(src, sx, sy, cw, ch, 0, 0, 420, 280);
+      const g = cx.createLinearGradient(0, 0, 420, 280);
+      g.addColorStop(0, 'rgba(0,153,204,.22)'); g.addColorStop(.5, 'rgba(123,77,255,.16)'); g.addColorStop(1, 'rgba(235,107,64,.22)');
+      cx.globalCompositeOperation = 'overlay'; cx.fillStyle = g; cx.fillRect(0, 0, 420, 280); cx.globalCompositeOperation = 'source-over';
+      lbl.textContent = regions[i][1];
+      on = true; box.classList.add('is-on');
+    });
+    li.addEventListener('pointerleave', () => { on = false; box.classList.remove('is-on'); });
+  });
+  gsap.ticker.add(() => {
+    tx = mouse.cx; ty = mouse.cy;
+    const nx = lerp(x, tx, .14); vx = lerp(vx, nx - x, .2); x = nx; y = lerp(y, ty, .14);
+    box.style.transform = `translate(${x + 30}px,${y - 140}px) rotate(${clamp(vx * .4, -12, 12)}deg) scale(${on ? 1 : .6})`;
+  });
+}
+
+function initMagnetic() {
+  $$('.magnetic').forEach(b => {
+    b.addEventListener('pointermove', e => {
+      const r = b.getBoundingClientRect();
+      gsap.to(b, { x: (e.clientX - r.left - r.width / 2) * .3, y: (e.clientY - r.top - r.height / 2) * .4, duration: .5, ease: 'power3.out' });
+    });
+    b.addEventListener('pointerleave', () => gsap.to(b, { x: 0, y: 0, duration: .8, ease: 'elastic.out(1,.4)' }));
+  });
+  const fw = $('#footerWord');
+  addEventListener('pointermove', e => {
+    const r = fw.getBoundingClientRect();
+    fw.style.setProperty('--fx', (e.clientX - r.left) + 'px'); fw.style.setProperty('--fy', (e.clientY - r.top) + 'px');
+  });
+}
+
+function initNav(lenis) {
+  const nav = $('#nav'); let lastY = 0;
+  lenis.on('scroll', ({ scroll }) => {
+    nav.classList.toggle('is-solid', scroll > 60);
+    nav.classList.toggle('is-hidden', scroll > lastY && scroll > 400);
+    lastY = scroll;
+  });
+  $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+    const id = a.getAttribute('href'); if (id.length < 2) return;
+    const t = $(id); if (!t) return; e.preventDefault();
+    lenis.scrollTo(t, { offset: 0, duration: 1.8 });
+  }));
+}
+
+/* =========================================================
+   Contact form (validation + loading state + thank-you redirect)
+   ========================================================= */
+function initContactForm() {
+  const form = $('#contactForm'); if (!form) return;
+  const btn = $('#submitBtn'), lbl = $('#submitLbl');
+  const validators = {
+    name: v => v.trim().length >= 2,
+    email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()),
+    topic: v => v.trim().length > 0,
+    message: v => v.trim().length >= 12,
+  };
+  const check = (field) => {
+    const key = field.dataset.field;
+    const input = field.querySelector('input,select,textarea');
+    const ok = validators[key](input.value);
+    field.classList.toggle('is-error', !ok);
+    input.setAttribute('aria-invalid', String(!ok));
+    return ok;
+  };
+  $$('.field', form).forEach(f => {
+    const inp = f.querySelector('input,select,textarea');
+    inp.addEventListener('blur', () => check(f));
+    inp.addEventListener('input', () => { if (f.classList.contains('is-error')) check(f); });
+  });
+  form.addEventListener('submit', async e => {
     e.preventDefault();
-    const name = $('#cf-name').value.trim(), email = $('#cf-email').value.trim(), msg = $('#cf-message').value.trim();
-    if (!name || !email || !msg) return;
-    window.location.href = `mailto:mert@syclient.ai?subject=${encodeURIComponent('Syclient Labs — ' + name)}&body=${encodeURIComponent(`From: ${name} <${email}>\n\n${msg}`)}`;
-    $('#formStatus').textContent = 'Opening your email client…';
+    const fields = $$('.field', form);
+    const firstBad = fields.find(f => !check(f));
+    if (firstBad) {
+      firstBad.querySelector('input,select,textarea').focus();
+      return;
+    }
+    btn.classList.add('is-loading'); btn.disabled = true;
+    lbl.textContent = 'Sending inquiry…';
+    try { sessionStorage.setItem('sy_lead_name', $('#fName').value.trim()); } catch {}
+    await new Promise(r => setTimeout(r, 850));
+    window.location.href = 'thank-you.html';
   });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  const root = document.documentElement;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const motion = !reduce && !!(window.gsap && window.ScrollTrigger);
-  window.__sycReady = true;
-  if (!motion) root.classList.remove('motion');
-  TW.enabled = motion;
-  renderMath(document.body);
-  root.classList.remove('math-pending');
+/* =========================================================
+   Sticky mobile CTA + Cookie consent & consent-gated Analytics
+   ========================================================= */
+function initAnalytics() {
+  // Replace G-XXXXXXXXXX with your live GA4 Measurement ID when deploying
+  const GA_ID = 'G-XXXXXXXXXX';
+  if (!GA_ID || GA_ID === 'G-XXXXXXXXXX' || window.__syAnalyticsLoaded) return;
+  window.__syAnalyticsLoaded = true;
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag('js', new Date());
+  gtag('config', GA_ID, { anonymize_ip: true });
+}
 
-  if (!motion) return;
-  gsap.registerPlugin(ScrollTrigger);
-  if (typeof window.Lenis === 'function') {
-    const lenis = new Lenis({ duration: 1.1 });
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add(t => lenis.raf(t * 1000));
-    gsap.ticker.lagSmoothing(0);
+function initConsentAndMobileCta() {
+  const banner = $('#cookieBanner');
+  let choice = null;
+  try { choice = localStorage.getItem('sy_cookie_consent'); } catch {}
+  if (choice === 'all') initAnalytics();
+  else if (!choice && banner) setTimeout(() => banner.classList.add('is-open'), 1400);
+
+  const decide = (val) => {
+    try { localStorage.setItem('sy_cookie_consent', val); } catch {}
+    banner?.classList.remove('is-open');
+    if (val === 'all') initAnalytics();
+  };
+  $('#cookieAccept')?.addEventListener('click', () => decide('all'));
+  $('#cookieEssential')?.addEventListener('click', () => decide('essential'));
+
+  // Hide sticky mobile CTA when contact section is in view
+  const mCta = $('#mobileCta'), contact = $('#contact');
+  if (mCta && contact) {
+    new IntersectionObserver(es => {
+      mCta.classList.toggle('is-hidden', es[0].isIntersecting);
+    }, { threshold: .12 }).observe(contact);
   }
+}
 
-  const heroTitle = $('#heroTitle');
-  const twTargets = $$('h1, main h2');
-  twTargets.forEach(n => TW.prepare(n));
+/* =========================================================
+   Boot
+   ========================================================= */
+async function boot() {
+  while (!(window.gsap && window.ScrollTrigger && window.Lenis)) await new Promise(r => setTimeout(r, 30));
+  gsap.registerPlugin(ScrollTrigger);
+  history.scrollRestoration = 'manual'; scrollTo(0, 0);
 
-  const drawIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('drawn'); drawIO.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' });
-  $$('[data-draw]').forEach(n => drawIO.observe(n));
+  const loaderAnim = { p: 0 };
+  const bump = (to, label) => new Promise(res => gsap.to(loaderAnim, { p: to, duration: .5, ease: 'power2.out', onUpdate: () => loader.set(loaderAnim.p, label), onComplete: res }));
 
-  const twIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { twIO.unobserve(e.target); TW.type(e.target); } }), { threshold: .2 });
-  twTargets.filter(n => n !== heroTitle).forEach(n => twIO.observe(n));
+  await bump(12, 'Loading typography');
+  try { await document.fonts.ready; } catch { }
+  await bump(28, 'Mapping SPU-1 266 macros'); await nextFrame();
+  const dieL = buildDieTextures(1792, 2048);
+  await bump(52, 'Rendering 15.04 × 17.14 mm wafer'); await nextFrame();
+  const probe = document.createElement('canvas').getContext('webgl2');
+  const maxTex = probe ? probe.getParameter(probe.MAX_TEXTURE_SIZE) : 4096;
+  const wafer = buildWaferTextures(Math.min(4096, maxTex));
+  $('#dieCount').textContent = wafer.full;
+  await bump(74, 'Calibrating studio lighting'); await nextFrame();
 
-  const hero = gsap.timeline({ defaults: { ease: 'expo.out' } });
-  hero.fromTo('[data-hero="meta"]', { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: .6 }, 0);
-  hero.add(() => TW.type(heroTitle).then(runHeroSequence), .2);
-  gsap.fromTo('[data-hero="p"], [data-hero="cta"]', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .8, delay: .5, stagger: .12, clearProps: 'transform' });
+  const hero = createWaferScene(wafer, dieL);
+  const pkg = createPackageScene(dieL);
+  const logo = createLogoScene();
+  await bump(100, 'Ready');
 
-  ScrollTrigger.batch('[data-reveal]', {
-    start: 'top 90%', once: true,
-    onEnter: b => gsap.fromTo(b, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .8, stagger: .08, clearProps: 'transform' }),
+  const lenis = new Lenis({ lerp: .09, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(t => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+
+  ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom bottom', onUpdate: s => hero.state.p = s.progress });
+  ScrollTrigger.create({ trigger: '.package', start: 'top top', end: 'bottom bottom', onUpdate: s => pkg.state.p = s.progress });
+  ScrollTrigger.create({ trigger: '.cta', start: 'top bottom', end: 'center center', scrub: true, onUpdate: s => logo.state.p = s.progress });
+
+  initCursor(); initManifesto(); initProcess(); initCards(); initFacts(wafer.full); initReveals(); initMagnetic(); initNav(lenis); initAppPreview(dieL); initContactForm(); initConsentAndMobileCta();
+
+  const canvases = { hero: $('#waferCanvas'), pkg: $('#pkgCanvas'), logo: $('#logoCanvas') };
+  let lastT = performance.now() / 1000;
+  gsap.ticker.add(() => {
+    const t = performance.now() / 1000, dt = Math.min(.05, t - lastT); lastT = t;
+    mouse.sx = lerp(mouse.sx, mouse.x, .05); mouse.sy = lerp(mouse.sy, mouse.y, .05);
+    if (visible.get(canvases.hero) !== false) hero.render(dt, t);
+    if (visible.get(canvases.pkg)) pkg.render(dt, t);
+    if (visible.get(canvases.logo)) logo.render(dt, t);
   });
-});
-})();
-</script>
+
+  const tl = gsap.timeline();
+  tl.to('#loader', { yPercent: -100, duration: 1.1, ease: 'expo.inOut', delay: .25 })
+    .add(() => document.body.classList.remove('is-loading'), '<.3')
+    .to(hero.state, { intro: 1, duration: 2.2, ease: 'expo.out' }, '<')
+    .to('.display .line > span', { y: 0, duration: 1.3, stagger: .09, ease: 'expo.out' }, '<.2')
+    .from('.hero .eyebrow, .hero .lead, .hero__actions, .hero__hud, .scroll-hint, .nav', { opacity: 0, y: 24, duration: 1, stagger: .06, ease: 'expo.out' }, '<.3');
+  ScrollTrigger.refresh();
+  window.__sy = { hero, pkg, logo, lenis };
+}
+
+boot();
+  </script>
+
 </body>
 </html>

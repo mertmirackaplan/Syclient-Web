@@ -1,6 +1,4 @@
-# GoBits landing page
 User-agent: *
 Allow: /
-Disallow: /thank-you
 
-Sitemap: https://www.syclientlabs.com/sitemap.xml
+Sitemap: https://syclient.com/sitemap.xml
