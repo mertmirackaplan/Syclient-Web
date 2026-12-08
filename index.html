@@ -109,7 +109,6 @@
         <div class="hero__glow" aria-hidden="true"></div>
 
         <div class="hero__copy" id="heroCopy">
-          <p class="eyebrow mono"><i class="pulse"></i> Fabless AI Silicon · SKY130 → 28 nm → 4 nm</p>
           <h1 class="display split">
             <span class="line"><span>Architecting</span></span>
             <span class="line"><span><em>custom</em> AI</span></span>
@@ -130,11 +129,9 @@
         </div>
 
         <div class="dive-caption" id="diveCap1">
-          <p class="mono eyebrow">01 — GDSII Tape-Out</p>
           <h2>Physical silicon verified.<br/><em>Hundreds</em> of SPU-1 dies.</h2>
         </div>
         <div class="dive-caption dive-caption--right" id="diveCap2">
-          <p class="mono eyebrow">02 — SPU-1 Die</p>
           <h2>257.8 mm² of custom<br/><em>AI architecture.</em></h2>
         </div>
 
@@ -163,7 +160,6 @@
     <section class="process" id="process">
       <div class="process__sticky">
         <div class="process__left">
-          <p class="eyebrow mono">03 — Micro-architecture</p>
           <h2 class="h2">Inside the SPU-1<br/><em>dataflow pipeline.</em></h2>
           <ol class="steps" id="steps">
             <li class="is-active"><span class="mono">01</span><div><b>MXFP4 Quantization Unit</b><p>Hardware-level 4-bit microscaling quantization compresses weights and activations on-chip, cutting memory traffic while preserving precision.</p></div></li>
@@ -282,7 +278,6 @@
       <div class="package__sticky">
         <canvas id="pkgCanvas" class="gl" role="img" aria-label="Exploded 3D assembly of the Syclient Founder Edition three-chip SPU-1 AI system"></canvas>
         <div class="package__copy">
-          <p class="eyebrow mono">04 — Systems &amp; integration</p>
           <h2 class="h2">From SPU-1 silicon<br/>to <em>complete systems.</em></h2>
           <p class="lead">Founder Edition unites three SPU-1 chips inside a compact desktop AI workstation—accelerated by VPU 2 HYPERION (32,733 tok/s at 350M, 19,762 tok/s at 1B) and running Sara &amp; MAG 350M in 8.61 MB of O(1) constant state memory.</p>
         </div>
@@ -294,7 +289,6 @@
     <!-- PROCESSORS -->
     <section class="nodes" id="nodes">
       <div class="section-head">
-        <p class="eyebrow mono">05 — Silicon roadmap</p>
         <h2 class="h2">Custom processors,<br/><em>built for AI.</em></h2>
       </div>
       <div class="cards">
@@ -340,7 +334,6 @@
     <!-- VERIFIED ARCHITECTURE METRICS -->
     <section class="fab" id="fab">
       <div class="section-head">
-        <p class="eyebrow mono">06 — Verified architecture</p>
         <h2 class="h2">Engineered beyond<br/>the <em>memory wall.</em></h2>
       </div>
       <div class="facts">
@@ -355,7 +348,6 @@
     <!-- APPLICATIONS -->
     <section class="apps">
       <div class="section-head">
-        <p class="eyebrow mono">07 — Applications</p>
         <h2 class="h2">Where Syclient<br/><em>goes to work.</em></h2>
       </div>
       <ul class="app-list">
@@ -369,7 +361,6 @@
     <section class="cta" id="contact">
       <canvas id="logoCanvas" class="gl" role="img" aria-label="Interactive 3D metallic Syclient brand mark"></canvas>
       <div class="cta__copy">
-        <p class="eyebrow mono">08 — Build with us</p>
         <h2 class="display-2">Let the next AI silicon<br/>generation start <em>with you.</em></h2>
 
         <form class="contact-form" id="contactForm" novalidate>
@@ -1407,7 +1398,7 @@ async function boot() {
     .add(() => document.body.classList.remove('is-loading'), '<.3')
     .to(hero.state, { intro: 1, duration: 2.2, ease: 'expo.out' }, '<')
     .to('.display .line > span', { y: 0, duration: 1.3, stagger: .09, ease: 'expo.out' }, '<.2')
-    .from('.hero .eyebrow, .hero .lead, .hero__actions, .hero__hud, .scroll-hint, .nav', { opacity: 0, y: 24, duration: 1, stagger: .06, ease: 'expo.out' }, '<.3');
+    .from('.hero .lead, .hero__actions, .hero__hud, .scroll-hint, .nav', { opacity: 0, y: 24, duration: 1, stagger: .06, ease: 'expo.out' }, '<.3');
   ScrollTrigger.refresh();
   window.__sy = { hero, pkg, logo, lenis };
 }
