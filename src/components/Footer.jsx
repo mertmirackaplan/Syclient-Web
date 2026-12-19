@@ -7,16 +7,8 @@ export default function Footer() {
 
   return (
     <footer className="border-t border-[#E5E4DE] bg-[#F4F3EF] mt-10">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row items-center justify-between gap-3 text-[12px] text-[#6E6D67]">
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#141413]" />
-          <span className="font-medium text-[#141413]">{siteConfig.brand.name}</span>
-          <span className="text-[#8C8B85]">by {siteConfig.brand.company}</span>
-          <span className="text-[#8C8B85]">·</span>
-          <span>{siteConfig.brand.tagline}</span>
-        </div>
-
-        <nav className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1" aria-label="Footer navigation">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-[#6E6D67]">
+        <nav className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1" aria-label="Footer navigation">
           <Link to="/docs" className="hover:text-[#141413] transition-colors">
             Documents
           </Link>
@@ -51,16 +43,12 @@ export default function Footer() {
           )}
         </nav>
 
-        <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 font-mono text-[11px] text-[#8C8B85] shrink-0">
-          <a
-            href={`mailto:${siteConfig.brand.supportEmail}`}
-            className="text-[#6E6D67] hover:text-[#141413] transition-colors"
-          >
-            {siteConfig.brand.supportEmail}
-          </a>
-          <span className="text-[#C8C6BE]">·</span>
-          <span>{siteConfig.brand.pythonVersion}</span>
-        </div>
+        <a
+          href={`mailto:${siteConfig.brand.supportEmail}`}
+          className="font-mono text-[11px] text-[#6E6D67] hover:text-[#141413] transition-colors shrink-0"
+        >
+          {siteConfig.brand.supportEmail}
+        </a>
       </div>
     </footer>
   );
