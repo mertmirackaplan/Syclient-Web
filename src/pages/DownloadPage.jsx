@@ -1,5 +1,6 @@
 import React from "react";
 import DownloadSection from "../components/DownloadSection";
+import CheckoutKeyCard from "../components/CheckoutKeyCard";
 import { siteConfig } from "../data/siteConfig";
 import { Link } from "../lib/router";
 
@@ -13,6 +14,8 @@ export default function DownloadPage() {
         <span className="text-[#C8C6BE]">/</span>
         <span className="font-medium text-[#141413]">Download</span>
       </div>
+
+      <CheckoutKeyCard />
 
       <DownloadSection headingAs="h1" />
 

@@ -58,12 +58,9 @@ export default function CheckoutModal({ open, onClose }) {
         </div>
 
         <p className="text-[13.5px] leading-relaxed text-[#6E6D67]">
-          Pro subscriptions are managed through {siteConfig.pricing.merchantOfRecordName}. The
-          checkout link isn&apos;t live yet — you can configure{" "}
-          <code className="font-mono text-[12px] text-[#141413] bg-[#F2F1EC] px-1.5 py-0.5 rounded">
-            pricing.checkoutUrl
-          </code>{" "}
-          in <code className="font-mono text-[12px] text-[#141413]">src/data/siteConfig.js</code>.
+          Pro subscriptions are managed securely through {siteConfig.pricing.merchantOfRecordName}.
+          Direct checkout is being finalized — you can try VPU 2 Free right now or email us for
+          early access.
         </p>
 
         <div className="rounded-xl bg-[#F4F3EF] border border-[#E5E4DE] px-3.5 py-2.5 flex items-center justify-between gap-2">

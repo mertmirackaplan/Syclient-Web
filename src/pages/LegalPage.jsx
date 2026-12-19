@@ -37,11 +37,11 @@ const LEGAL_CONTENT = {
     sections: [
       {
         heading: "1. License grant",
-        body: "Mint (by Syclient) provides a free tier (VPU 2 Free) and an optional paid subscription tier (VPU 2 Pro). A VPU 2 Pro license grants a single-user, non-exclusive, non-transferable right to use the unlocked Pro features and engine on authorized hardware.",
+        body: "Mint (by Syclient) provides a free tier (VPU 2 Free) and an optional paid subscription tier (VPU 2 Pro). A VPU 2 Pro license grants a single-user, single-device, non-exclusive, non-transferable right to use the unlocked Pro features and engine on authorized hardware.",
       },
       {
-        heading: "2. Monthly subscription & renewal",
-        body: `VPU 2 Pro is billed monthly at $${siteConfig.pricing.proMonthlyUsd} USD/month (plus applicable taxes calculated by our Merchant of Record). Subscriptions renew automatically until cancelled before the end of the current billing period.`,
+        heading: "2. Plans, subscriptions & renewal",
+        body: `VPU 2 Pro is available as a recurring Monthly subscription ($${siteConfig.pricing.proMonthlyUsd} USD/month), a recurring Annual subscription ($${siteConfig.pricing.proAnnualUsd} USD/year), or a one-time perpetual License ($${siteConfig.pricing.licenseUsd} USD, no renewal), plus applicable taxes calculated by our Merchant of Record. Recurring subscriptions renew automatically until cancelled before the end of the current billing period.`,
       },
       {
         heading: "3. Acceptable use & restrictions",
@@ -68,7 +68,7 @@ const LEGAL_CONTENT = {
       },
       {
         heading: "2. Refund window",
-        body: `If VPU 2 Pro does not work as expected on your supported Windows RTX system, you may request a refund within ${siteConfig.pricing.refundWindowDays} days of your initial purchase (placeholder policy — update pricing.refundWindowDays in src/data/siteConfig.js before launch).`,
+        body: `If VPU 2 Pro does not work as expected on your supported Windows RTX system, you may request a refund within ${siteConfig.pricing.refundWindowDays} days of your initial purchase. Renewal charges are non-refundable once the billing period begins unless required by applicable consumer law.`,
       },
       {
         heading: "3. How to request a refund",
@@ -117,18 +117,26 @@ export default function LegalPage({ type }) {
           ))}
         </div>
 
-        <div className="pt-6 border-t border-[#E8E7E1] flex flex-wrap items-center gap-4 text-[12.5px] text-[#6E6D67]">
-          <Link to="/privacy" className={type === "privacy" ? "font-medium text-[#141413]" : "hover:text-[#141413]"}>
-            Privacy Policy
-          </Link>
-          <span className="text-[#C8C6BE]">·</span>
-          <Link to="/terms" className={type === "terms" ? "font-medium text-[#141413]" : "hover:text-[#141413]"}>
-            Terms of Service
-          </Link>
-          <span className="text-[#C8C6BE]">·</span>
-          <Link to="/refunds" className={type === "refunds" ? "font-medium text-[#141413]" : "hover:text-[#141413]"}>
-            Refund Policy
-          </Link>
+        <div className="pt-6 border-t border-[#E8E7E1] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[12.5px] text-[#6E6D67]">
+          <div className="flex flex-wrap items-center gap-3">
+            <Link to="/privacy" className={type === "privacy" ? "font-medium text-[#141413]" : "hover:text-[#141413]"}>
+              Privacy Policy
+            </Link>
+            <span className="text-[#C8C6BE]">·</span>
+            <Link to="/terms" className={type === "terms" ? "font-medium text-[#141413]" : "hover:text-[#141413]"}>
+              Terms of Service
+            </Link>
+            <span className="text-[#C8C6BE]">·</span>
+            <Link to="/refunds" className={type === "refunds" ? "font-medium text-[#141413]" : "hover:text-[#141413]"}>
+              Refund Policy
+            </Link>
+          </div>
+          <a
+            href={`mailto:${siteConfig.brand.supportEmail}`}
+            className="font-mono text-[11.5px] text-[#6E6D67] hover:text-[#141413] transition-colors"
+          >
+            {siteConfig.brand.supportEmail}
+          </a>
         </div>
       </article>
     </div>

@@ -3,9 +3,11 @@ import { siteConfig } from "../data/siteConfig";
 import { Link } from "../lib/router";
 
 export default function Footer() {
+  const portalUrl = siteConfig.pricing.customerPortalUrl?.trim();
+
   return (
     <footer className="border-t border-[#E5E4DE] bg-[#F4F3EF] mt-10">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-[#6E6D67]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row items-center justify-between gap-3 text-[12px] text-[#6E6D67]">
         <div className="flex items-center gap-2 shrink-0">
           <span className="w-1.5 h-1.5 rounded-full bg-[#141413]" />
           <span className="font-medium text-[#141413]">{siteConfig.brand.name}</span>
@@ -34,10 +36,30 @@ export default function Footer() {
           <Link to="/download#requirements" className="hover:text-[#141413] transition-colors">
             System Requirements
           </Link>
+          {portalUrl && (
+            <>
+              <span className="text-[#C8C6BE]">·</span>
+              <a
+                href={portalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#141413] transition-colors"
+              >
+                Manage Subscription
+              </a>
+            </>
+          )}
         </nav>
 
-        <div className="font-mono text-[11px] text-[#8C8B85] shrink-0">
-          Built for Windows &amp; RTX · {siteConfig.brand.pythonVersion}
+        <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 font-mono text-[11px] text-[#8C8B85] shrink-0">
+          <a
+            href={`mailto:${siteConfig.brand.supportEmail}`}
+            className="text-[#6E6D67] hover:text-[#141413] transition-colors"
+          >
+            {siteConfig.brand.supportEmail}
+          </a>
+          <span className="text-[#C8C6BE]">·</span>
+          <span>{siteConfig.brand.pythonVersion}</span>
         </div>
       </div>
     </footer>

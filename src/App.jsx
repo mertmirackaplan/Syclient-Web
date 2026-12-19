@@ -73,8 +73,9 @@ function AppShell() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const handleSubscribePro = useCallback(() => {
-    const url = siteConfig.pricing.checkoutUrl?.trim();
+  const handleSubscribePro = useCallback((plan = "monthly") => {
+    const urls = siteConfig.pricing.checkoutUrls || {};
+    const url = (urls[plan] || urls.monthly || "").trim();
     if (url) {
       window.open(url, "_blank", "noopener,noreferrer");
     } else {

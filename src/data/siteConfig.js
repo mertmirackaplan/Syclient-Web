@@ -8,20 +8,25 @@
  * Structured cleanly so a future Turkish (tr) locale dictionary can sit alongside `en`.
  */
 
-// TODO: Replace with your production domain (no trailing slash)
 export const SITE_URL = (
   (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_SITE_URL) ||
-  "https://yourdomain.com"
+  "https://syclientlabs.com"
 ).replace(/\/+$/, "");
 
-// TODO: Paste your Polar (or Merchant of Record) subscription checkout URL here
-export const CHECKOUT_URL = "";
+export const CHECKOUT_URLS = {
+  monthly: "https://buy.polar.sh/polar_cl_LhIfvz5KHWU6n2hwucHhDkepXBL8lW4BpEy3p2KZNG8",
+  annual: "https://buy.polar.sh/polar_cl_QbGMy5ouAmA9o1PWka7MEYtsrA1iFPR7aUnli4K2N3Z",
+  license: "https://buy.polar.sh/polar_cl_0Rt3uUARgNxMPXqAJX9c9bqttiyGlnrgRQy5j3xyG0h",
+};
+
+export const CUSTOMER_PORTAL_URL = "https://polar.sh/syclient-labs/portal";
 
 // TODO: Host Mint_Setup.exe on Cloudflare R2 / GitHub Releases / CDN and paste the HTTPS URL here
 export const DOWNLOAD_URL = "";
 
-// TODO: Replace with your support email (e.g. "support@mintstudio.dev")
-export const SUPPORT_EMAIL = "support@yourdomain.com";
+export const SUPPORT_EMAIL = "support@syclientlabs.com";
+
+export const LICENSE_WORKER_URL = "https://mint-license-worker.kaplanmirac-mert.workers.dev";
 
 // Updated automatically by: python scripts/sync_release_meta.py
 export const SHA256 = "B4BA006967DCB3FA6F8A6037CD3E2F2825D48C38A7DE6BFA1AFB4E68D4C96853";
@@ -53,10 +58,16 @@ export const siteConfig = {
   pricing: {
     proMonthlyUsd: 9,
     billingLabel: "/ month",
-    checkoutUrl: CHECKOUT_URL,
+    proAnnualUsd: 49,
+    annualBillingLabel: "/ year",
+    licenseUsd: 70,
+    licenseBillingLabel: "one-time",
+    checkoutUrls: CHECKOUT_URLS,
+    customerPortalUrl: CUSTOMER_PORTAL_URL,
     // TODO: Adjust refund window (days) to match your store policy
     refundWindowDays: 14,
-    merchantOfRecordName: "Polar (or configured payment processor)",
+    merchantOfRecordName: "Polar",
+    licenseWorkerUrl: LICENSE_WORKER_URL,
     comparisonRows: [
       {
         label: "Engine & Kernels",

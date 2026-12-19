@@ -77,12 +77,14 @@ export default function DownloadSection({ headingAs = "h2" }) {
 
           {pendingNotice && !hasDownloadUrl && (
             <div className="rounded-xl border border-[#E5E4DE] bg-white px-4 py-3 text-[12.5px] text-[#6E6D67]">
-              Direct hosting URL isn&apos;t configured yet. Set{" "}
-              <code className="font-mono text-[#141413] bg-[#F2F1EC] px-1 py-0.5 rounded">
-                release.downloadUrl
-              </code>{" "}
-              in <code className="font-mono text-[#141413]">src/data/siteConfig.js</code> (or run{" "}
-              <code className="font-mono text-[#141413]">scripts/sync_release_meta.py --download-url ...</code>).
+              The direct download mirror is being finalized. Contact{" "}
+              <a
+                href={`mailto:${siteConfig.brand.supportEmail}`}
+                className="font-mono text-[#141413] underline underline-offset-2"
+              >
+                {siteConfig.brand.supportEmail}
+              </a>{" "}
+              for installer access.
             </div>
           )}
 
