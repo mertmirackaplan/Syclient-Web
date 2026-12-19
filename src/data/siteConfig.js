@@ -21,8 +21,7 @@ export const CHECKOUT_URLS = {
 
 export const CUSTOMER_PORTAL_URL = "https://polar.sh/syclient-labs/portal";
 
-// TODO: Host Mint_Setup.exe on Cloudflare R2 / GitHub Releases / CDN and paste the HTTPS URL here
-export const DOWNLOAD_URL = "";
+export const DOWNLOAD_URL = "https://github.com/mertmirackaplan/Syclient-Web/releases/download/v1.0.0/Mint_Setup.exe";
 
 export const SUPPORT_EMAIL = "support@syclientlabs.com";
 
@@ -47,7 +46,7 @@ export const siteConfig = {
   release: {
     version: "1.0.0",
     installerName: "Mint_Setup.exe",
-    sizeMb: 274.75,
+    sizeMb: 283.63,
     sha256: SHA256,
     downloadUrl: DOWNLOAD_URL,
     releasedAt: "2026-12-19",
