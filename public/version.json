@@ -2,7 +2,7 @@
   "version": "1.0.0",
   "installer_name": "Mint_Setup.exe",
   "size_mb": 274.75,
-  "sha256": "B4BA006967DCB3FA6F8A6037CD3E2F2825D48C38A7DE6BFA1AFB4E68D4C96853",
+  "sha256": "347C235E635946BD8A5E6AD2CDDF3CC2ACCB09DABA13B2CF0C5CDD52465E21CF",
   "download_url": "",
   "released_at": "2026-12-19",
   "notes": "Initial v1.0 release with VPU 2 (HYPERION) engine, WDDM Shield, local notebooks, Dataset Inspector, integrated PowerShell terminal, and 5 built-in plugins."

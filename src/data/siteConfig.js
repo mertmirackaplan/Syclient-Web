@@ -29,7 +29,7 @@ export const SUPPORT_EMAIL = "support@syclientlabs.com";
 export const LICENSE_WORKER_URL = "https://mint-license-worker.kaplanmirac-mert.workers.dev";
 
 // Updated automatically by: python scripts/sync_release_meta.py
-export const SHA256 = "B4BA006967DCB3FA6F8A6037CD3E2F2825D48C38A7DE6BFA1AFB4E68D4C96853";
+export const SHA256 = "347C235E635946BD8A5E6AD2CDDF3CC2ACCB09DABA13B2CF0C5CDD52465E21CF";
 
 export const siteConfig = {
   brand: {
