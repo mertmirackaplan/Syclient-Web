@@ -1,0 +1,116 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --mint-canvas: #F4F3EF;
+  --mint-surface: #FFFFFF;
+  --mint-subtle: #F2F1EC;
+  --mint-pill: #ECEBE6;
+  --mint-border: #E5E4DE;
+  --mint-rule: #E8E7E1;
+  --mint-ink: #141413;
+  --mint-muted: #6E6D67;
+  --mint-stone: #8C8B85;
+  --mint-sage: #3F7D58;
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--mint-canvas);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--mint-canvas);
+  color: var(--mint-ink);
+  font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Quiet minimal scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D6D3CB;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #A8A69E;
+}
+
+.mint-sheet {
+  background-color: var(--mint-surface);
+  border: 1px solid var(--mint-border);
+  border-radius: 18px;
+}
+
+.mint-press {
+  transition: transform 130ms var(--ease-spring),
+    background-color 150ms var(--ease-smooth),
+    border-color 150ms var(--ease-smooth),
+    color 150ms var(--ease-smooth);
+}
+
+.mint-press:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+@keyframes mint-fade-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mint-modal-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-mint-fade-up {
+  animation: mint-fade-up 260ms var(--ease-spring) both;
+}
+
+.animate-mint-modal {
+  animation: mint-modal-in 180ms var(--ease-spring) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
