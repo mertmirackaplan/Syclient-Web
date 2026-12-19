@@ -119,7 +119,7 @@ export default function CommandPalette({ open, onClose }) {
           </kbd>
         </div>
 
-        <div className="max-h-80 overflow-y-auto p-2 space-y-0.5">
+        <div data-lenis-prevent className="max-h-80 overflow-y-auto p-2 space-y-0.5">
           {filtered.length === 0 ? (
             <div className="px-3 py-8 text-center text-[13px] text-[#8C8B85]">
               No matching pages or sections.

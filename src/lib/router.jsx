@@ -12,15 +12,24 @@ function normalizePath(pathname) {
 }
 
 function scrollToHash(hash) {
+  const lenis = typeof window !== "undefined" ? window.__mintLenis : null;
   if (!hash) {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (lenis) {
+      lenis.scrollTo(0, { immediate: false });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
     return;
   }
   const id = hash.replace(/^#/, "");
   const attempt = () => {
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (lenis) {
+        lenis.scrollTo(el, { offset: -72 });
+      } else {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
       return true;
     }
     return false;
@@ -67,13 +76,13 @@ export function RouterProvider({ children }) {
       if (hash) {
         setTimeout(() => scrollToHash(hash), 60);
       } else {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        scrollToHash("");
       }
     } else if (hash) {
       window.history.replaceState({}, "", fullUrl);
       scrollToHash(hash);
     } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      scrollToHash("");
     }
   }, []);
 

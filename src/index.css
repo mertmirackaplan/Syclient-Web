@@ -23,7 +23,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   background-color: var(--mint-canvas);
 }
 
@@ -102,9 +102,25 @@ body {
   animation: mint-modal-in 180ms var(--ease-spring) both;
 }
 
+.mint-reveal {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition: opacity 480ms var(--ease-spring), transform 540ms var(--ease-spring);
+  will-change: opacity, transform;
+}
+
+.mint-reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .mint-reveal {
+    opacity: 1;
+    transform: none;
   }
   *,
   *::before,

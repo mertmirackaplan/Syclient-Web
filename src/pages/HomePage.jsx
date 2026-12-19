@@ -23,6 +23,7 @@ import { Link } from "../lib/router";
 import DesktopPreview from "../components/DesktopPreview";
 import PricingSection from "../components/PricingSection";
 import DownloadSection from "../components/DownloadSection";
+import Reveal from "../components/Reveal";
 
 const CAP_ICONS = {
   cpu: Cpu,
@@ -80,20 +81,8 @@ export default function HomePage({ onOpenPalette, onSubscribePro }) {
   return (
     <div className="space-y-6">
       {/* 1. Hero Sheet */}
-      <section id="overview" className="scroll-mt-20">
+      <section id="overview" className="scroll-mt-20 animate-mint-fade-up">
         <div className="mint-sheet overflow-hidden">
-          {/* Breadcrumb bar echoing Mint / Home */}
-          <div className="h-11 px-5 sm:px-8 border-b border-[#E8E7E1] flex items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5 text-[12.5px]">
-              <span className="text-[#6E6D67]">Mint</span>
-              <span className="text-[#C8C6BE]">/</span>
-              <span className="font-medium text-[#141413]">Home</span>
-            </div>
-            <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[#F2F1EC] border border-[#E5E4DE] text-[#6E6D67]">
-              VPU 2 · Windows
-            </span>
-          </div>
-
           <div className="p-6 sm:p-10 space-y-8">
             <div className="max-w-3xl space-y-4">
               <h1 className="text-[34px] sm:text-[46px] font-semibold tracking-[-0.035em] leading-[1.08] text-[#141413]">
@@ -145,7 +134,8 @@ export default function HomePage({ onOpenPalette, onSubscribePro }) {
       </section>
 
       {/* 2. Core Capabilities Index */}
-      <section className="mint-sheet p-6 sm:p-10">
+      <Reveal>
+        <section className="mint-sheet p-6 sm:p-10">
         <div className="pb-4 border-b border-[#E8E7E1] flex items-center justify-between gap-2">
           <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8C8B85]">
             Core Capabilities
@@ -185,10 +175,12 @@ export default function HomePage({ onOpenPalette, onSubscribePro }) {
             );
           })}
         </div>
-      </section>
+        </section>
+      </Reveal>
 
       {/* 3. VPU 2 Architecture & Verified Benchmarks */}
-      <section id="engine" className="scroll-mt-20">
+      <Reveal>
+        <section id="engine" className="scroll-mt-20">
         <div className="mint-sheet p-6 sm:p-10 space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E8E7E1]">
             <div className="space-y-1.5">
@@ -332,10 +324,12 @@ export default function HomePage({ onOpenPalette, onSubscribePro }) {
             </pre>
           </div>
         </div>
-      </section>
+        </section>
+      </Reveal>
 
       {/* 4. Plugins Directory */}
-      <section id="plugins" className="scroll-mt-20">
+      <Reveal>
+        <section id="plugins" className="scroll-mt-20">
         <div className="mint-sheet p-6 sm:p-10 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E8E7E1]">
             <div className="space-y-1.5">
@@ -383,16 +377,22 @@ export default function HomePage({ onOpenPalette, onSubscribePro }) {
             })}
           </div>
         </div>
-      </section>
+        </section>
+      </Reveal>
 
       {/* 5. Pricing */}
-      <PricingSection onSubscribePro={onSubscribePro} />
+      <Reveal>
+        <PricingSection onSubscribePro={onSubscribePro} />
+      </Reveal>
 
       {/* 6. Download */}
-      <DownloadSection />
+      <Reveal>
+        <DownloadSection />
+      </Reveal>
 
       {/* 7. FAQ Accordion */}
-      <section id="faq" className="scroll-mt-20">
+      <Reveal>
+        <section id="faq" className="scroll-mt-20">
         <div className="mint-sheet p-6 sm:p-10 space-y-6">
           <div className="pb-4 border-b border-[#E8E7E1] space-y-1.5">
             <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8C8B85]">
@@ -431,7 +431,8 @@ export default function HomePage({ onOpenPalette, onSubscribePro }) {
             })}
           </div>
         </div>
-      </section>
+        </section>
+      </Reveal>
     </div>
   );
 }

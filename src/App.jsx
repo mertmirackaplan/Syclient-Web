@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import Lenis from "lenis";
 import { RouterProvider, useRouter } from "./lib/router";
 import { siteConfig } from "./data/siteConfig";
 import Header from "./components/Header";
@@ -15,6 +16,51 @@ function AppShell() {
   const { path } = useRouter();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const lenisRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return undefined;
+
+    const lenis = new Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.2,
+    });
+
+    lenisRef.current = lenis;
+    window.__mintLenis = lenis;
+
+    let rafId = 0;
+    const raf = (time) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
+      if (window.__mintLenis === lenis) {
+        delete window.__mintLenis;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (paletteOpen || checkoutOpen) {
+      lenis.stop();
+    } else {
+      lenis.start();
+    }
+  }, [paletteOpen, checkoutOpen]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
