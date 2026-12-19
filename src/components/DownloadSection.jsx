@@ -21,7 +21,13 @@ export default function DownloadSection({ headingAs = "h2" }) {
 
   const handleDownloadClick = () => {
     if (hasDownloadUrl) {
-      window.open(siteConfig.release.downloadUrl, "_blank", "noopener,noreferrer");
+      const a = document.createElement("a");
+      a.href = siteConfig.release.downloadUrl;
+      a.download = siteConfig.release.installerName;
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     } else {
       setPendingNotice(true);
     }
