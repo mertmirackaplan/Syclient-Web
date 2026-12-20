@@ -28,7 +28,7 @@ export const SUPPORT_EMAIL = "support@syclientlabs.com";
 export const LICENSE_WORKER_URL = "https://mint-license-worker.kaplanmirac-mert.workers.dev";
 
 // Updated automatically by: python scripts/sync_release_meta.py
-export const SHA256 = "347C235E635946BD8A5E6AD2CDDF3CC2ACCB09DABA13B2CF0C5CDD52465E21CF";
+export const SHA256 = "E218B7D873CE2B7A34577A22455AD53B50D174D7FF45938B4ADCE3BE14C9BF47";
 
 export const siteConfig = {
   brand: {
@@ -46,7 +46,7 @@ export const siteConfig = {
   release: {
     version: "1.0.0",
     installerName: "Mint_Setup.exe",
-    sizeMb: 283.63,
+    sizeMb: 329.00,
     sha256: SHA256,
     downloadUrl: DOWNLOAD_URL,
     releasedAt: "2026-12-19",

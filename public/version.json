@@ -1,8 +1,8 @@
 {
   "version": "1.0.0",
   "installer_name": "Mint_Setup.exe",
-  "size_mb": 283.63,
-  "sha256": "347C235E635946BD8A5E6AD2CDDF3CC2ACCB09DABA13B2CF0C5CDD52465E21CF",
+  "size_mb": 329.0,
+  "sha256": "E218B7D873CE2B7A34577A22455AD53B50D174D7FF45938B4ADCE3BE14C9BF47",
   "download_url": "https://github.com/mertmirackaplan/Syclient-Web/releases/download/v1.0.0/Mint_Setup.exe",
   "released_at": "2026-12-19",
   "notes": "Initial v1.0 release with VPU 2 (HYPERION) engine, WDDM Shield, local notebooks, Dataset Inspector, integrated PowerShell terminal, and 5 built-in plugins."
