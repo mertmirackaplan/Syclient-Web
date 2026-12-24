@@ -88,52 +88,52 @@ export default function LegalPage({ type }) {
   return (
     <div className="space-y-6 animate-mint-fade-up">
       <div className="flex items-center gap-1.5 text-[12.5px] px-1">
-        <Link to="/" className="text-[#6E6D67] hover:text-[#141413]">
+        <Link to="/" className="text-[#A1A1A1] hover:text-white">
           Mint
         </Link>
-        <span className="text-[#C8C6BE]">/</span>
-        <span className="font-medium text-[#141413]">{doc.breadcrumb}</span>
+        <span className="text-[#404040]">/</span>
+        <span className="font-medium text-white">{doc.breadcrumb}</span>
       </div>
 
       <article className="mint-sheet p-6 sm:p-12 max-w-3xl mx-auto space-y-8">
-        <header className="pb-6 border-b border-[#E8E7E1] space-y-2">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8C8B85]">
+        <header className="pb-6 border-b border-[#1C1C1C] space-y-2">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#737373]">
             Legal · {siteConfig.brand.name} by {siteConfig.brand.company}
           </div>
-          <h1 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.03em] text-[#141413] leading-tight">
+          <h1 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.03em] text-white leading-tight">
             {doc.title}
           </h1>
-          <p className="font-mono text-[11.5px] text-[#8C8B85]">{doc.updated}</p>
+          <p className="font-mono text-[11.5px] text-[#737373]">{doc.updated}</p>
         </header>
 
         <div className="space-y-6">
           {doc.sections.map((sec) => (
             <section key={sec.heading} className="space-y-2">
-              <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-[#141413]">
+              <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-white">
                 {sec.heading}
               </h2>
-              <p className="text-[14px] leading-relaxed text-[#6E6D67]">{sec.body}</p>
+              <p className="text-[14px] leading-relaxed text-[#A1A1A1]">{sec.body}</p>
             </section>
           ))}
         </div>
 
-        <div className="pt-6 border-t border-[#E8E7E1] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[12.5px] text-[#6E6D67]">
+        <div className="pt-6 border-t border-[#1C1C1C] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[12.5px] text-[#A1A1A1]">
           <div className="flex flex-wrap items-center gap-3">
-            <Link to="/privacy" className={type === "privacy" ? "font-medium text-[#141413]" : "hover:text-[#141413]"}>
+            <Link to="/privacy" className={type === "privacy" ? "font-medium text-white" : "hover:text-white"}>
               Privacy Policy
             </Link>
-            <span className="text-[#C8C6BE]">·</span>
-            <Link to="/terms" className={type === "terms" ? "font-medium text-[#141413]" : "hover:text-[#141413]"}>
+            <span className="text-[#404040]">·</span>
+            <Link to="/terms" className={type === "terms" ? "font-medium text-white" : "hover:text-white"}>
               Terms of Service
             </Link>
-            <span className="text-[#C8C6BE]">·</span>
-            <Link to="/refunds" className={type === "refunds" ? "font-medium text-[#141413]" : "hover:text-[#141413]"}>
+            <span className="text-[#404040]">·</span>
+            <Link to="/refunds" className={type === "refunds" ? "font-medium text-white" : "hover:text-white"}>
               Refund Policy
             </Link>
           </div>
           <a
             href={`mailto:${siteConfig.brand.supportEmail}`}
-            className="font-mono text-[11.5px] text-[#6E6D67] hover:text-[#141413] transition-colors"
+            className="font-mono text-[11.5px] text-[#A1A1A1] hover:text-white transition-colors"
           >
             {siteConfig.brand.supportEmail}
           </a>

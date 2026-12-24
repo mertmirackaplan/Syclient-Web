@@ -26,8 +26,8 @@ export default function Header({ onOpenPalette }) {
 
   return (
     <header
-      className={`sticky top-0 z-40 bg-[#F4F3EF] transition-colors ${
-        scrolled ? "border-b border-[#E5E4DE]" : "border-b border-transparent"
+      className={`sticky top-0 z-40 bg-black/95 backdrop-blur-sm transition-colors ${
+        scrolled ? "border-b border-[#1F1F1F]" : "border-b border-transparent"
       }`}
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
@@ -37,7 +37,7 @@ export default function Header({ onOpenPalette }) {
           onClick={() => setMobileOpen(false)}
           aria-label="Mint Home"
           title="Mint by Syclient"
-          className="inline-flex items-center text-[#141413] hover:text-[#6E6D67] transition-colors shrink-0 py-1"
+          className="inline-flex items-center text-white hover:text-[#A1A1A1] transition-colors shrink-0 py-1"
         >
           <MintLogo className="w-10 h-6" />
         </Link>
@@ -55,8 +55,8 @@ export default function Header({ onOpenPalette }) {
                 to={item.to}
                 className={`px-3 py-1.5 rounded-full text-[13px] transition-colors ${
                   isActive
-                    ? "bg-[#ECEBE6] text-[#141413] font-medium"
-                    : "text-[#6E6D67] hover:text-[#141413] hover:bg-[#ECEBE6]/70"
+                    ? "bg-[#181818] text-white font-medium"
+                    : "text-[#A1A1A1] hover:text-white hover:bg-[#141414]"
                 }`}
               >
                 {item.label}
@@ -70,16 +70,16 @@ export default function Header({ onOpenPalette }) {
           <button
             type="button"
             onClick={onOpenPalette}
-            className="mint-press hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#ECEBE6] hover:bg-[#E4E2DB] border border-[#E5E4DE] text-[12.5px] text-[#6E6D67] hover:text-[#141413]"
+            className="mint-press hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#111111] hover:bg-[#1A1A1A] border border-[#222222] text-[12.5px] text-[#A1A1A1] hover:text-white"
           >
             <Search className="w-3.5 h-3.5" />
             <span>Search</span>
-            <kbd className="font-mono text-[10.5px] text-[#8C8B85] pl-0.5">Ctrl K</kbd>
+            <kbd className="font-mono text-[10.5px] text-[#737373] pl-0.5">Ctrl K</kbd>
           </button>
 
           <Link
             to="/download"
-            className="mint-press inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#141413] hover:bg-[#2A2A28] text-white text-[12.5px] font-medium"
+            className="mint-press inline-flex items-center px-3.5 py-1.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-[12.5px] font-medium"
           >
             Download Free
           </Link>
@@ -89,7 +89,7 @@ export default function Header({ onOpenPalette }) {
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileOpen}
-            className="md:hidden p-1.5 rounded-lg text-[#6E6D67] hover:text-[#141413] hover:bg-[#ECEBE6]"
+            className="md:hidden p-1.5 rounded-lg text-[#A1A1A1] hover:text-white hover:bg-[#181818]"
           >
             {mobileOpen ? <X className="w-4.5 h-4.5" /> : <Menu className="w-4.5 h-4.5" />}
           </button>
@@ -98,13 +98,13 @@ export default function Header({ onOpenPalette }) {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-[#E5E4DE] bg-[#F4F3EF] px-4 py-3 space-y-1">
+        <div className="md:hidden border-t border-[#1F1F1F] bg-black px-4 py-3 space-y-1">
           {NAV_LINKS.map((item) => (
             <Link
               key={item.label}
               to={item.to}
               onClick={() => setMobileOpen(false)}
-              className="block px-3 py-2 rounded-lg text-[13.5px] text-[#141413] hover:bg-[#ECEBE6]"
+              className="block px-3 py-2 rounded-lg text-[13.5px] text-[#F5F5F5] hover:bg-[#181818]"
             >
               {item.label}
             </Link>
@@ -115,13 +115,13 @@ export default function Header({ onOpenPalette }) {
               setMobileOpen(false);
               onOpenPalette();
             }}
-            className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] text-[#6E6D67] hover:bg-[#ECEBE6]"
+            className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] text-[#A1A1A1] hover:bg-[#181818]"
           >
             <span className="inline-flex items-center gap-2">
               <Search className="w-3.5 h-3.5" />
               <span>Quick Search</span>
             </span>
-            <span className="font-mono text-[11px] text-[#8C8B85]">Ctrl K</span>
+            <span className="font-mono text-[11px] text-[#737373]">Ctrl K</span>
           </button>
         </div>
       )}

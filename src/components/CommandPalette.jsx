@@ -92,7 +92,7 @@ export default function CommandPalette({ open, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-[14vh] px-4 bg-[#141413]/25"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[14vh] px-4 bg-black/75 backdrop-blur-sm"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -100,9 +100,9 @@ export default function CommandPalette({ open, onClose }) {
       aria-modal="true"
       aria-label="Quick search"
     >
-      <div className="animate-mint-modal w-full max-w-lg rounded-[18px] bg-white border border-[#E5E4DE] shadow-xl overflow-hidden">
-        <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[#E8E7E1]">
-          <Search className="w-4 h-4 text-[#8C8B85] shrink-0" />
+      <div className="animate-mint-modal w-full max-w-lg rounded-[18px] bg-[#0A0A0A] border border-[#222222] shadow-2xl overflow-hidden">
+        <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[#1C1C1C]">
+          <Search className="w-4 h-4 text-[#737373] shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -112,16 +112,16 @@ export default function CommandPalette({ open, onClose }) {
               setActiveIndex(0);
             }}
             placeholder="Jump to engine, pricing, download, legal..."
-            className="w-full bg-transparent text-[13.5px] text-[#141413] placeholder:text-[#8C8B85] outline-none"
+            className="w-full bg-transparent text-[13.5px] text-[#F5F5F5] placeholder:text-[#737373] outline-none"
           />
-          <kbd className="font-mono text-[10.5px] text-[#8C8B85] bg-[#F2F1EC] border border-[#E5E4DE] rounded px-1.5 py-0.5 shrink-0">
+          <kbd className="font-mono text-[10.5px] text-[#737373] bg-[#141414] border border-[#222222] rounded px-1.5 py-0.5 shrink-0">
             Esc
           </kbd>
         </div>
 
         <div data-lenis-prevent className="max-h-80 overflow-y-auto p-2 space-y-0.5">
           {filtered.length === 0 ? (
-            <div className="px-3 py-8 text-center text-[13px] text-[#8C8B85]">
+            <div className="px-3 py-8 text-center text-[13px] text-[#737373]">
               No matching pages or sections.
             </div>
           ) : (
@@ -138,27 +138,27 @@ export default function CommandPalette({ open, onClose }) {
                     onClose();
                   }}
                   className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left transition-colors ${
-                    selected ? "bg-[#F2F1EC] text-[#141413]" : "text-[#141413] hover:bg-[#F4F3EF]"
+                    selected ? "bg-[#181818] text-white" : "text-[#F5F5F5] hover:bg-[#141414]"
                   }`}
                 >
                   <span className="flex items-center gap-3 min-w-0">
-                    <span className="w-7 h-7 rounded-lg bg-[#F4F3EF] border border-[#E5E4DE] flex items-center justify-center text-[#6E6D67] shrink-0">
+                    <span className="w-7 h-7 rounded-lg bg-[#111111] border border-[#222222] flex items-center justify-center text-[#A1A1A1] shrink-0">
                       <Icon className="w-3.5 h-3.5" />
                     </span>
                     <span className="min-w-0">
                       <span className="block text-[13px] font-medium leading-tight">
                         {item.label}
                       </span>
-                      <span className="block text-[11.5px] text-[#6E6D67] truncate">
+                      <span className="block text-[11.5px] text-[#A1A1A1] truncate">
                         {item.desc}
                       </span>
                     </span>
                   </span>
                   <span className="flex items-center gap-1.5 shrink-0">
-                    <span className="font-mono text-[10px] text-[#8C8B85] uppercase">
+                    <span className="font-mono text-[10px] text-[#737373] uppercase">
                       {item.group}
                     </span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#8C8B85]" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#737373]" />
                   </span>
                 </button>
               );

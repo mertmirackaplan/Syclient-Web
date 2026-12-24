@@ -14,24 +14,24 @@ export default function PricingPage({ onSubscribePro }) {
   return (
     <div className="space-y-6 animate-mint-fade-up">
       <div className="flex items-center gap-1.5 text-[12.5px] px-1">
-        <Link to="/" className="text-[#6E6D67] hover:text-[#141413]">
+        <Link to="/" className="text-[#A1A1A1] hover:text-white">
           Mint
         </Link>
-        <span className="text-[#C8C6BE]">/</span>
-        <span className="font-medium text-[#141413]">Pricing</span>
+        <span className="text-[#404040]">/</span>
+        <span className="font-medium text-white">Pricing</span>
       </div>
 
       <PricingSection onSubscribePro={onSubscribePro} headingAs="h1" />
 
       <div className="mint-sheet p-6 sm:p-10 space-y-4">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8C8B85]">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#737373]">
           Licensing &amp; Billing FAQ
         </div>
-        <div className="divide-y divide-[#E8E7E1]">
+        <div className="divide-y divide-[#1C1C1C]">
           {licensingFaqs.map((item) => (
             <div key={item.q} className="py-4 space-y-1.5">
-              <div className="text-[14px] font-medium text-[#141413]">{item.q}</div>
-              <p className="text-[13px] leading-relaxed text-[#6E6D67] max-w-3xl">{item.a}</p>
+              <div className="text-[14px] font-medium text-white">{item.q}</div>
+              <p className="text-[13px] leading-relaxed text-[#A1A1A1] max-w-3xl">{item.a}</p>
             </div>
           ))}
         </div>

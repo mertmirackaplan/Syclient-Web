@@ -68,14 +68,14 @@ export function CheckoutKeyCard() {
   return (
     <div
       className={`mint-sheet p-5 sm:p-6 ${
-        state.status === "ready" ? "border-[#3F7D58]/40" : "border-[#E5E4DE]"
+        state.status === "ready" ? "border-[#4ADE80]/40" : "border-[#1F1F1F]"
       }`}
     >
       {state.status === "loading" && (
-        <div className="flex items-center gap-3 text-[13.5px] text-[#6E6D67]">
-          <Loader2 className="w-4 h-4 text-[#141413] animate-spin shrink-0" />
+        <div className="flex items-center gap-3 text-[13.5px] text-[#A1A1A1]">
+          <Loader2 className="w-4 h-4 text-white animate-spin shrink-0" />
           <span>
-            Payment confirmed — preparing your <strong className="font-medium text-[#141413]">Mint Pro (VPU 2)</strong> license key...
+            Payment confirmed — preparing your <strong className="font-medium text-white">Mint Pro (VPU 2)</strong> license key...
           </span>
         </div>
       )}
@@ -83,14 +83,14 @@ export function CheckoutKeyCard() {
       {state.status === "ready" && (
         <div className="space-y-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#3F7D58]/10 border border-[#3F7D58]/25 flex items-center justify-center text-[#3F7D58] shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#4ADE80]/10 border border-[#4ADE80]/25 flex items-center justify-center text-[#4ADE80] shrink-0">
               <KeyRound className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-[16px] font-semibold tracking-[-0.02em] text-[#141413]">
+              <h2 className="text-[16px] font-semibold tracking-[-0.02em] text-white">
                 Your Mint Pro (VPU 2) License Key Is Ready
               </h2>
-              <p className="text-[12px] text-[#6E6D67]">
+              <p className="text-[12px] text-[#A1A1A1]">
                 {state.expiresAt
                   ? `Renewal / Expires: ${new Date(state.expiresAt).toLocaleDateString("en-US", {
                       year: "numeric",
@@ -102,14 +102,14 @@ export function CheckoutKeyCard() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#E5E4DE] bg-[#F4F3EF]/60 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <code className="font-mono text-[14px] sm:text-[15px] font-semibold tracking-wider text-[#141413] break-all">
+          <div className="rounded-xl border border-[#222222] bg-[#111111] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <code className="font-mono text-[14px] sm:text-[15px] font-semibold tracking-wider text-white break-all">
               {state.key}
             </code>
             <button
               type="button"
               onClick={copyKey}
-              className="mint-press inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#141413] hover:bg-[#2A2A28] text-white text-[12px] font-medium shrink-0"
+              className="mint-press inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-[12px] font-medium shrink-0"
             >
               {copied ? (
                 <>
@@ -125,18 +125,18 @@ export function CheckoutKeyCard() {
             </button>
           </div>
 
-          <p className="text-[12.5px] text-[#6E6D67] leading-relaxed">
-            Open Mint, go to <strong className="font-medium text-[#141413]">Settings → License</strong>, paste your key, and click activate.
+          <p className="text-[12.5px] text-[#A1A1A1] leading-relaxed">
+            Open Mint, go to <strong className="font-medium text-white">Settings → License</strong>, paste your key, and click activate.
           </p>
         </div>
       )}
 
       {state.status === "timeout" && (
-        <p className="text-[13px] text-[#6E6D67] leading-relaxed">
+        <p className="text-[13px] text-[#A1A1A1] leading-relaxed">
           Generating your license key is taking a little longer than expected. Refresh this page in a few seconds, or contact{" "}
           <a
             href={`mailto:${siteConfig.brand.supportEmail}`}
-            className="font-mono text-[#141413] underline underline-offset-2"
+            className="font-mono text-white underline underline-offset-2"
           >
             {siteConfig.brand.supportEmail}
           </a>

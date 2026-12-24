@@ -5,16 +5,16 @@ export default {
     extend: {
       colors: {
         mint: {
-          canvas: "#F4F3EF",
-          surface: "#FFFFFF",
-          subtle: "#F2F1EC",
-          pill: "#ECEBE6",
-          border: "#E5E4DE",
-          rule: "#E8E7E1",
-          ink: "#141413",
-          muted: "#6E6D67",
-          stone: "#8C8B85",
-          sage: "#3F7D58",
+          canvas: "#000000",
+          surface: "#0A0A0A",
+          subtle: "#111111",
+          pill: "#181818",
+          border: "#1F1F1F",
+          rule: "#1C1C1C",
+          ink: "#F5F5F5",
+          muted: "#A1A1A1",
+          stone: "#737373",
+          sage: "#4ADE80",
         },
       },
       fontFamily: {

@@ -29,7 +29,7 @@ export default function CheckoutModal({ open, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#141413]/25"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -37,13 +37,13 @@ export default function CheckoutModal({ open, onClose }) {
       aria-modal="true"
       aria-label="VPU 2 Pro checkout"
     >
-      <div className="animate-mint-modal w-full max-w-md rounded-[18px] bg-white border border-[#E5E4DE] shadow-xl p-6 space-y-4">
+      <div className="animate-mint-modal w-full max-w-md rounded-[18px] bg-[#0A0A0A] border border-[#222222] shadow-2xl p-6 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#ECEBE6] text-[11px] font-medium text-[#6E6D67] mb-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#181818] text-[11px] font-medium text-[#A1A1A1] mb-2">
               VPU 2 Pro · ${siteConfig.pricing.proMonthlyUsd} / month
             </div>
-            <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-[#141413]">
+            <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-white">
               Checkout opening soon
             </h2>
           </div>
@@ -51,33 +51,33 @@ export default function CheckoutModal({ open, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="p-1.5 rounded-lg text-[#8C8B85] hover:text-[#141413] hover:bg-[#F2F1EC]"
+            className="p-1.5 rounded-lg text-[#737373] hover:text-white hover:bg-[#181818]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <p className="text-[13.5px] leading-relaxed text-[#6E6D67]">
+        <p className="text-[13.5px] leading-relaxed text-[#A1A1A1]">
           Pro subscriptions are managed securely through {siteConfig.pricing.merchantOfRecordName}.
           Direct checkout is being finalized — you can try VPU 2 Free right now or email us for
           early access.
         </p>
 
-        <div className="rounded-xl bg-[#F4F3EF] border border-[#E5E4DE] px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div className="rounded-xl bg-[#111111] border border-[#222222] px-3.5 py-2.5 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#8C8B85]">
+            <div className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#737373]">
               Questions / Early Access
             </div>
-            <div className="font-mono text-[12.5px] text-[#141413] truncate">
+            <div className="font-mono text-[12.5px] text-[#F5F5F5] truncate">
               {siteConfig.brand.supportEmail}
             </div>
           </div>
           <button
             type="button"
             onClick={copyEmail}
-            className="mint-press inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E4DE] text-[12px] text-[#141413] hover:bg-[#ECEBE6] shrink-0"
+            className="mint-press inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#181818] border border-[#262626] text-[12px] text-[#F5F5F5] hover:bg-[#222222] shrink-0"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-[#3F7D58]" /> : <Copy className="w-3.5 h-3.5 text-[#6E6D67]" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-[#4ADE80]" /> : <Copy className="w-3.5 h-3.5 text-[#A1A1A1]" />}
             <span>{copied ? "Copied" : "Copy"}</span>
           </button>
         </div>
@@ -86,14 +86,14 @@ export default function CheckoutModal({ open, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="mint-press px-3.5 py-2 rounded-full border border-[#E5E4DE] bg-white hover:bg-[#F2F1EC] text-[13px] text-[#141413]"
+            className="mint-press px-3.5 py-2 rounded-full border border-[#262626] bg-[#111111] hover:bg-[#1C1C1C] text-[13px] text-[#F5F5F5]"
           >
             Close
           </button>
           <Link
             to="/download"
             onClick={onClose}
-            className="mint-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#141413] hover:bg-[#2A2A28] text-white text-[13px] font-medium"
+            className="mint-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-[13px] font-medium"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Try VPU 2 Free</span>

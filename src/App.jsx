@@ -113,7 +113,7 @@ function AppShell() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F3EF] text-[#141413]">
+    <div className="min-h-screen flex flex-col bg-black text-[#F5F5F5]">
       <Header onOpenPalette={() => setPaletteOpen(true)} />
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-10">
         {renderPage()}

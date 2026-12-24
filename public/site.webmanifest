@@ -4,8 +4,8 @@
   "description": "Local AI training studio for Windows & RTX with the VPU 2 engine.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F4F3EF",
-  "theme_color": "#F4F3EF",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     {
       "src": "/apple-touch-icon.png",
