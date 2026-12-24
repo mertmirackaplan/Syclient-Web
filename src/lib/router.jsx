@@ -1,7 +1,10 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
+export const BASE_PATH = "/mint";
+
 const RouterContext = createContext({
   path: "/",
+  basePath: BASE_PATH,
   navigate: () => {},
 });
 
@@ -9,6 +12,32 @@ function normalizePath(pathname) {
   if (!pathname || pathname === "/") return "/";
   const trimmed = pathname.replace(/\/+$/, "");
   return trimmed || "/";
+}
+
+function stripBasePath(pathname) {
+  const normalized = normalizePath(pathname);
+  if (normalized === BASE_PATH) return "/";
+  if (normalized.startsWith(`${BASE_PATH}/`)) {
+    return normalized.slice(BASE_PATH.length) || "/";
+  }
+  return normalized;
+}
+
+export function withBasePath(to) {
+  if (!to) return BASE_PATH;
+  if (to.startsWith("http://") || to.startsWith("https://") || to.startsWith("mailto:")) {
+    return to;
+  }
+  const [rawPath, rawHash] = to.split("#");
+  const hash = rawHash ? `#${rawHash}` : "";
+  const internalPath = stripBasePath(rawPath || "/");
+  const fullPath = internalPath === "/" ? BASE_PATH : `${BASE_PATH}${internalPath}`;
+  return `${fullPath}${hash}`;
+}
+
+function isInsideBasePath(pathname) {
+  const normalized = normalizePath(pathname);
+  return normalized === BASE_PATH || normalized.startsWith(`${BASE_PATH}/`);
 }
 
 function scrollToHash(hash) {
@@ -42,11 +71,25 @@ function scrollToHash(hash) {
 }
 
 export function RouterProvider({ children }) {
-  const [path, setPath] = useState(() => normalizePath(window.location.pathname));
+  const [path, setPath] = useState(() => stripBasePath(window.location.pathname));
 
   useEffect(() => {
+    const syncOrRedirect = () => {
+      const { pathname, search, hash } = window.location;
+      if (!isInsideBasePath(pathname)) {
+        const internal = normalizePath(pathname);
+        const target = internal === "/" ? BASE_PATH : `${BASE_PATH}${internal}`;
+        window.history.replaceState({}, "", `${target}${search}${hash}`);
+        setPath(internal);
+        return;
+      }
+      setPath(stripBasePath(pathname));
+    };
+
+    syncOrRedirect();
+
     const onPopState = () => {
-      setPath(normalizePath(window.location.pathname));
+      syncOrRedirect();
       if (window.location.hash) {
         scrollToHash(window.location.hash);
       } else {
@@ -65,14 +108,15 @@ export function RouterProvider({ children }) {
     }
 
     const [rawPath, rawHash] = to.split("#");
-    const targetPath = normalizePath(rawPath || "/");
+    const targetInternalPath = stripBasePath(rawPath || "/");
     const hash = rawHash ? `#${rawHash}` : "";
-    const fullUrl = `${targetPath}${hash}`;
-    const currentPath = normalizePath(window.location.pathname);
+    const browserPath = targetInternalPath === "/" ? BASE_PATH : `${BASE_PATH}${targetInternalPath}`;
+    const fullUrl = `${browserPath}${hash}`;
+    const currentInternalPath = stripBasePath(window.location.pathname);
 
-    if (targetPath !== currentPath) {
+    if (targetInternalPath !== currentInternalPath || !isInsideBasePath(window.location.pathname)) {
       window.history.pushState({}, "", fullUrl);
-      setPath(targetPath);
+      setPath(targetInternalPath);
       if (hash) {
         setTimeout(() => scrollToHash(hash), 60);
       } else {
@@ -87,7 +131,7 @@ export function RouterProvider({ children }) {
   }, []);
 
   return (
-    <RouterContext.Provider value={{ path, navigate }}>
+    <RouterContext.Provider value={{ path, basePath: BASE_PATH, navigate }}>
       {children}
     </RouterContext.Provider>
   );
@@ -99,6 +143,8 @@ export function useRouter() {
 
 export function Link({ to, onClick, children, ...props }) {
   const { navigate } = useRouter();
+  const resolvedHref = to && (to.startsWith("/") || to.startsWith("#")) ? withBasePath(to) : to;
+
   const handleClick = (e) => {
     if (onClick) onClick(e);
     if (e.defaultPrevented) return;
@@ -109,7 +155,7 @@ export function Link({ to, onClick, children, ...props }) {
     }
   };
   return (
-    <a href={to} onClick={handleClick} {...props}>
+    <a href={resolvedHref} onClick={handleClick} {...props}>
       {children}
     </a>
   );

@@ -4,16 +4,16 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
 const ROUTES = [
-  "/",
-  "/docs",
-  "/docs/mint-v1-rtx3060-technical-report",
-  "/docs/vpu2-hyperion-architecture",
-  "/docs/getting-started-mint-windows",
-  "/pricing",
-  "/download",
-  "/privacy",
-  "/terms",
-  "/refunds",
+  "/mint",
+  "/mint/docs",
+  "/mint/docs/mint-v1-rtx3060-technical-report",
+  "/mint/docs/vpu2-hyperion-architecture",
+  "/mint/docs/getting-started-mint-windows",
+  "/mint/pricing",
+  "/mint/download",
+  "/mint/privacy",
+  "/mint/terms",
+  "/mint/refunds",
 ];
 
 function readSiteMeta() {
@@ -46,13 +46,13 @@ function mintSeoPlugin() {
       fs.writeFileSync(path.join(publicDir, "robots.txt"), robots, "utf-8");
 
       const urlEntries = ROUTES.map((route) => {
-        const loc = route === "/" ? `${meta.siteUrl}/` : `${meta.siteUrl}${route}`;
+        const loc = `${meta.siteUrl}${route}`;
         const priority =
-          route === "/"
+          route === "/mint"
             ? "1.0"
-            : route === "/docs" || route === "/pricing" || route === "/download"
+            : route === "/mint/docs" || route === "/mint/pricing" || route === "/mint/download"
             ? "0.9"
-            : route.startsWith("/docs/")
+            : route.startsWith("/mint/docs/")
             ? "0.7"
             : "0.4";
         return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${meta.releasedAt}</lastmod>\n    <priority>${priority}</priority>\n  </url>`;

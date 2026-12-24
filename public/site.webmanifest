@@ -2,7 +2,7 @@
   "name": "Mint by Syclient",
   "short_name": "Mint",
   "description": "Local AI training studio for Windows & RTX with the VPU 2 engine.",
-  "start_url": "/",
+  "start_url": "/mint",
   "display": "standalone",
   "background_color": "#000000",
   "theme_color": "#000000",

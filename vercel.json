@@ -1,5 +1,20 @@
 {
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/mint",
+      "permanent": false
+    }
+  ],
   "rewrites": [
+    {
+      "source": "/mint/(.*)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/mint",
+      "destination": "/index.html"
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"
